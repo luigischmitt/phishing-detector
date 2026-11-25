@@ -11,8 +11,9 @@ Native macOS menu bar app (Swift/SwiftUI, macOS 26 on Apple Silicon) that watche
 
 ## Language
 
-- All code, identifiers, comments, docstrings, commit messages, PR titles/descriptions and docs are in **English**.
-- Exception: dataset *content* (e.g. Brazilian Portuguese sample emails in `datasets/`) and user-facing app strings, which target Brazilian users. Put UI strings in a localizable catalog, not inline.
+- Everything is in **English**: code, comments, docstrings, commit messages, PRs, docs and the app's UI strings (kept in `App/Resources/Localizable.xcstrings`, source language `en`).
+- Exception: dataset *content* (e.g. the Brazilian Portuguese sample emails in `datasets/`), since it represents what Brazilian users receive.
+- Keep UI copy short, friendly and jargon-free; the fish has a light, playful voice.
 
 ## Workflow
 

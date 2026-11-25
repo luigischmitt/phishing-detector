@@ -9,29 +9,32 @@ struct MenuContent: View {
         Divider()
 
         if state.status.isPaused {
-            Button("Retomar") { state.resume() }
+            Button("Resume") { state.resume() }
         } else {
-            Menu("Pausar") {
-                Button("15 minutos") { state.pause(for: 15 * 60) }
-                Button("1 hora") { state.pause(for: 60 * 60) }
-                Button("Até reiniciar o app") { state.pause(for: nil) }
+            Menu("Pause") {
+                Button("15 minutes") { state.pause(for: 15 * 60) }
+                Button("1 hour") { state.pause(for: 60 * 60) }
+                Button("Until the app restarts") { state.pause(for: nil) }
             }
         }
 
-        Button("Histórico") {}
+        Button("Permissions…") { state.showPermissions() }
+
+        Button("History") {}
             .disabled(true) // Placeholder until the history issue lands.
 
         Divider()
 
-        Button("Sair") { NSApplication.shared.terminate(nil) }
+        Button("Quit") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
 
     private var statusText: LocalizedStringKey {
+        if !state.permissions.snapshot.isReady { return "Sleeping: permissions needed" }
         switch state.status {
-        case .active: "Ativo"
-        case .paused(until: .some(let date)): "Pausado até \(date.formatted(date: .omitted, time: .shortened))"
-        case .paused(until: .none): "Pausado"
+        case .active: return "Active"
+        case .paused(until: .some(let date)): return "Paused until \(date.formatted(date: .omitted, time: .shortened))"
+        case .paused(until: .none): return "Paused"
         }
     }
 }

@@ -1,34 +1,91 @@
 {
-  "sourceLanguage" : "pt-BR",
+  "sourceLanguage" : "en",
   "strings" : {
-    "15 minutos" : {
+    "1 hour" : {
       "extractionState" : "manual"
     },
-    "1 hora" : {
+    "15 minutes" : {
       "extractionState" : "manual"
     },
-    "Até reiniciar o app" : {
+    "Accessibility" : {
       "extractionState" : "manual"
     },
-    "Ativo" : {
+    "Active" : {
       "extractionState" : "manual"
     },
-    "Histórico" : {
+    "All set. I've got you!" : {
       "extractionState" : "manual"
     },
-    "Pausado" : {
+    "Allow" : {
       "extractionState" : "manual"
     },
-    "Pausado até %@" : {
+    "Denied. Turn it on in System Settings." : {
       "extractionState" : "manual"
     },
-    "Pausar" : {
+    "Done" : {
       "extractionState" : "manual"
     },
-    "Retomar" : {
+    "Granted" : {
       "extractionState" : "manual"
     },
-    "Sair" : {
+    "History" : {
+      "extractionState" : "manual"
+    },
+    "I check the sites you open and warn you about fakes. Everything stays on your Mac." : {
+      "extractionState" : "manual"
+    },
+    "I'll open it to ask." : {
+      "extractionState" : "manual"
+    },
+    "Later" : {
+      "extractionState" : "manual"
+    },
+    "Let me watch your back" : {
+      "extractionState" : "manual"
+    },
+    "One browser is enough." : {
+      "extractionState" : "manual"
+    },
+    "Open & allow" : {
+      "extractionState" : "manual"
+    },
+    "Open Settings" : {
+      "extractionState" : "manual"
+    },
+    "Pause" : {
+      "extractionState" : "manual"
+    },
+    "Paused" : {
+      "extractionState" : "manual"
+    },
+    "Paused until %@" : {
+      "extractionState" : "manual"
+    },
+    "Pending" : {
+      "extractionState" : "manual"
+    },
+    "Permissions" : {
+      "extractionState" : "manual"
+    },
+    "Permissions…" : {
+      "extractionState" : "manual"
+    },
+    "Quit" : {
+      "extractionState" : "manual"
+    },
+    "Resume" : {
+      "extractionState" : "manual"
+    },
+    "Sleeping: permissions needed" : {
+      "extractionState" : "manual"
+    },
+    "So I can read the active tab's address." : {
+      "extractionState" : "manual"
+    },
+    "So I notice when you switch tabs." : {
+      "extractionState" : "manual"
+    },
+    "Until the app restarts" : {
       "extractionState" : "manual"
     }
   },

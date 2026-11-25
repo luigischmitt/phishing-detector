@@ -25,6 +25,6 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>O Phishing Detector lê o endereço da aba ativa do Safari e do Chrome para avisar sobre sites suspeitos.</string>
+	<string>Phishing Detector reads the address of the active Safari or Chrome tab to warn you about suspicious sites. Nothing leaves your Mac.</string>
 </dict>
 </plist>
