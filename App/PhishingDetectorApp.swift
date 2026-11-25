@@ -8,7 +8,7 @@ struct PhishingDetectorApp: App {
         MenuBarExtra {
             MenuContent(state: state)
         } label: {
-            Image(systemName: state.status.isPaused ? "pause.circle" : "fish")
+            MenuBarIcon.image(paused: state.status.isPaused)
         }
     }
 }
