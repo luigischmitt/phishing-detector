@@ -1,3 +1,4 @@
+import Detection
 import Foundation
 import Observation
 
@@ -27,11 +28,13 @@ final class AppState {
     private init() {
         permissions.onChange = { [weak self] in self?.updateMonitoring() }
         updateMonitoring()
-        // The detection pipeline will consume these; for now, debug builds just print them.
+        // The detection pipeline will consume these; for now, debug builds just print them with their risk.
         Task { [urlMonitor] in
             for await event in urlMonitor.events {
                 #if DEBUG
+                let risk = assess(url: event.url)
                 print("[monitor] \(event.browser.displayName)\(event.isPrivate ? " (private)" : ""): \(event.url.absoluteString)")
+                print("[risk]    \(risk.verdict()) score=\(risk.score) \(risk.reasons.map(\.message))")
                 #endif
             }
         }

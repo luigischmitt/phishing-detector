@@ -7,7 +7,10 @@ let package = Package(
     platforms: [.macOS(.v26)],
     products: [.library(name: "Detection", targets: ["Detection"])],
     targets: [
-        .target(name: "Detection"),
+        .target(
+            name: "Detection",
+            resources: [.copy("Resources/public_suffix_list.dat")]
+        ),
         .testTarget(name: "DetectionTests", dependencies: ["Detection"]),
     ]
 )
