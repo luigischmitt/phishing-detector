@@ -66,3 +66,30 @@ flowchart TD
 ```
 
 Blue nodes are the MVP. Dashed gray nodes come in later phases.
+
+## Getting started
+
+Requirements: macOS 26 on Apple Silicon, Xcode 26 or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```bash
+brew install xcodegen
+xcodegen generate            # creates PhishingDetector.xcodeproj from project.yml (not committed)
+open PhishingDetector.xcodeproj
+```
+
+Press Run (⌘R) in Xcode. The app shows up only in the menu bar (a fish icon), with no Dock icon.
+
+Run the detection tests without opening Xcode:
+
+```bash
+cd Packages/Detection && swift test
+```
+
+### Layout
+
+| Path | What |
+|---|---|
+| `App/` | The SwiftUI app target: menu bar entry point and app state. `Monitoring/`, `Mascot/` and `Storage/` hold the modules that later issues fill in |
+| `Packages/Detection/` | Local Swift package with the detection logic. Pure Swift, no AppKit, so it builds and tests fast |
+| `project.yml` | XcodeGen definition: Info.plist keys, entitlements (sandbox off, Apple Events on) and Hardened Runtime. Edit this instead of the generated `.xcodeproj`; entitlements are generated from it |
+| `datasets/` | Labeled URLs and emails for testing |

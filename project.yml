@@ -1,0 +1,39 @@
+name: PhishingDetector
+options:
+  bundleIdPrefix: dev.luigischmitt
+  deploymentTarget:
+    macOS: "26.0"
+  developmentLanguage: pt-BR
+packages:
+  Detection:
+    path: Packages/Detection
+targets:
+  PhishingDetector:
+    type: application
+    platform: macOS
+    sources:
+      - App
+    dependencies:
+      - package: Detection
+    info:
+      path: App/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Phishing Detector
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        NSAppleEventsUsageDescription: >-
+          O Phishing Detector lê o endereço da aba ativa do Safari e do Chrome para avisar sobre sites suspeitos.
+    entitlements:
+      path: App/Resources/PhishingDetector.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+        com.apple.security.automation.apple-events: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.luigischmitt.PhishingDetector
+        SWIFT_VERSION: "6.0"
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
