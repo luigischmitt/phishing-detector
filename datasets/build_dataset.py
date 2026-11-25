@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Monta os datasets de URLs de phishing e URLs legítimas.
+"""Build the phishing and legitimate URL datasets.
 
-Uso:  python3 datasets/build_dataset.py [--tranco-list 46YLX] [--tranco-n 300]
+Usage:  python3 datasets/build_dataset.py [--tranco-list 46YLX] [--tranco-n 300]
 
-Só usa a biblioteca padrão. Gera, ao lado deste script:
-  phishing_openphish.jsonl  feed comunitário do OpenPhish (todas as URLs do momento)
-  legit_tranco.jsonl        topo da lista Tranco (lista fixa, para ser reproduzível)
+Standard library only. Writes next to this script:
+  phishing_openphish.jsonl  OpenPhish community feed (every URL currently listed)
+  legit_tranco.jsonl        top of the Tranco list (pinned list ID, so it is reproducible)
 
-legit_br.jsonl e emails.jsonl são escritos à mão e não são tocados aqui.
-Cada linha: {"input", "label", "source", "collected_at"}.
+legit_br.jsonl and emails.jsonl are handwritten and not touched here.
+Each line: {"input", "label", "source", "collected_at"}.
 """
 import argparse
 import csv
@@ -34,12 +34,12 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
     with path.open("w", encoding="utf-8") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
-    print(f"{path.name}: {len(rows)} linhas")
+    print(f"{path.name}: {len(rows)} rows")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tranco-list", default="46YLX", help="ID da lista Tranco (fixa a versão)")
+    ap.add_argument("--tranco-list", default="46YLX", help="Tranco list ID (pins the version)")
     ap.add_argument("--tranco-n", type=int, default=300)
     args = ap.parse_args()
     today = datetime.date.today().isoformat()
@@ -52,7 +52,7 @@ def main() -> None:
     )
 
     raw = fetch(TRANCO_DOWNLOAD.format(list_id=args.tranco_list))
-    if raw[:2] == b"PK":  # às vezes vem zipado
+    if raw[:2] == b"PK":  # sometimes served zipped
         z = zipfile.ZipFile(io.BytesIO(raw))
         raw = z.read(z.namelist()[0])
     rows = []
