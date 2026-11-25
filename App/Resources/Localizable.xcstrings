@@ -1,19 +1,55 @@
 {
   "sourceLanguage" : "pt-BR",
   "strings" : {
-    "15 minutos" : {
-      "extractionState" : "manual"
-    },
     "1 hora" : {
       "extractionState" : "manual"
     },
-    "Até reiniciar o app" : {
+    "15 minutos" : {
+      "extractionState" : "manual"
+    },
+    "Abrir ajustes" : {
+      "extractionState" : "manual"
+    },
+    "Abrir e permitir" : {
+      "extractionState" : "manual"
+    },
+    "Acessibilidade" : {
+      "extractionState" : "manual"
+    },
+    "Assim eu consigo ver o endereço do site que você está abrindo e avisar se parecer falso. Tudo acontece no seu Mac: nada do que eu vejo sai do computador." : {
       "extractionState" : "manual"
     },
     "Ativo" : {
       "extractionState" : "manual"
     },
+    "Até reiniciar o app" : {
+      "extractionState" : "manual"
+    },
+    "Basta liberar um dos navegadores." : {
+      "extractionState" : "manual"
+    },
+    "Concluir" : {
+      "extractionState" : "manual"
+    },
+    "Depois" : {
+      "extractionState" : "manual"
+    },
+    "Dormindo: faltam permissões" : {
+      "extractionState" : "manual"
+    },
+    "Foi negado. Ative o app em Automação nos Ajustes do Sistema." : {
+      "extractionState" : "manual"
+    },
     "Histórico" : {
+      "extractionState" : "manual"
+    },
+    "Liberado" : {
+      "extractionState" : "manual"
+    },
+    "Para ler o endereço da aba ativa." : {
+      "extractionState" : "manual"
+    },
+    "Para perceber quando você troca de aba ou de site." : {
       "extractionState" : "manual"
     },
     "Pausado" : {
@@ -25,10 +61,31 @@
     "Pausar" : {
       "extractionState" : "manual"
     },
+    "Pendente" : {
+      "extractionState" : "manual"
+    },
+    "Permissões" : {
+      "extractionState" : "manual"
+    },
+    "Permissões…" : {
+      "extractionState" : "manual"
+    },
+    "Permitir" : {
+      "extractionState" : "manual"
+    },
+    "Preciso de algumas permissões" : {
+      "extractionState" : "manual"
+    },
     "Retomar" : {
       "extractionState" : "manual"
     },
     "Sair" : {
+      "extractionState" : "manual"
+    },
+    "Tudo certo!" : {
+      "extractionState" : "manual"
+    },
+    "Vou abrir o navegador para pedir a permissão." : {
       "extractionState" : "manual"
     }
   },

@@ -18,6 +18,8 @@ struct MenuContent: View {
             }
         }
 
+        Button("Permissões…") { state.showPermissions() }
+
         Button("Histórico") {}
             .disabled(true) // Placeholder until the history issue lands.
 
@@ -28,10 +30,11 @@ struct MenuContent: View {
     }
 
     private var statusText: LocalizedStringKey {
+        if !state.permissions.snapshot.isReady { return "Dormindo: faltam permissões" }
         switch state.status {
-        case .active: "Ativo"
-        case .paused(until: .some(let date)): "Pausado até \(date.formatted(date: .omitted, time: .shortened))"
-        case .paused(until: .none): "Pausado"
+        case .active: return "Ativo"
+        case .paused(until: .some(let date)): return "Pausado até \(date.formatted(date: .omitted, time: .shortened))"
+        case .paused(until: .none): return "Pausado"
         }
     }
 }

@@ -79,17 +79,28 @@ open PhishingDetector.xcodeproj
 
 Press Run (⌘R) in Xcode. The app shows up only in the menu bar (a fish icon), with no Dock icon.
 
-Run the detection tests without opening Xcode:
+Run the tests:
 
 ```bash
-cd Packages/Detection && swift test
+cd Packages/Detection && swift test                      # detection package, no Xcode needed
+xcodebuild -project PhishingDetector.xcodeproj -scheme PhishingDetector test   # app tests
+```
+
+### Permissions
+
+On first launch the app opens a window that explains and requests Accessibility and Automation (Safari / Chrome). Until they are granted the fish stays asleep and nothing is watched. Reopen the window any time from the menu ("Permissões…").
+
+During development, ad-hoc signing makes macOS treat each rebuild as a new app, so you may need to remove and re-add the app under System Settings → Privacy & Security → Accessibility. To see the first-run window again:
+
+```bash
+defaults delete dev.luigischmitt.PhishingDetector
 ```
 
 ### Layout
 
 | Path | What |
 |---|---|
-| `App/` | The SwiftUI app target: menu bar entry point and app state. `Monitoring/`, `Mascot/` and `Storage/` hold the modules that later issues fill in |
+| `App/` | The SwiftUI app target: menu bar entry point, app state, `Permissions/` and `Onboarding/`. `Monitoring/`, `Mascot/` and `Storage/` hold the modules that later issues fill in |
 | `Packages/Detection/` | Local Swift package with the detection logic. Pure Swift, no AppKit, so it builds and tests fast |
 | `project.yml` | XcodeGen definition: Info.plist keys, entitlements (sandbox off, Apple Events on) and Hardened Runtime. Edit this instead of the generated `.xcodeproj`; entitlements are generated from it |
 | `datasets/` | Labeled URLs and emails for testing |

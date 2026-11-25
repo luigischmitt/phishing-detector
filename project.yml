@@ -39,3 +39,26 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+  PhishingDetectorTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/PhishingDetectorTests
+    dependencies:
+      - target: PhishingDetector
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_IDENTITY: "-"
+schemes:
+  PhishingDetector:
+    build:
+      targets:
+        PhishingDetector: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - PhishingDetectorTests
