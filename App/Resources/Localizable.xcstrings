@@ -1,7 +1,16 @@
 {
   "sourceLanguage" : "pt-BR",
   "strings" : {
-
+    "15 minutos" : {},
+    "1 hora" : {},
+    "Até reiniciar o app" : {},
+    "Ativo" : {},
+    "Histórico" : {},
+    "Pausado" : {},
+    "Pausado até %@" : {},
+    "Pausar" : {},
+    "Retomar" : {},
+    "Sair" : {}
   },
   "version" : "1.0"
 }
