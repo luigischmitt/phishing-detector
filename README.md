@@ -9,14 +9,6 @@
 ---
 
 Phishing Detector is a native macOS app, written in Swift, that runs quietly in the menu bar. It watches what shows up on your screen, such as URLs in the browser and, later, emails. When something looks like phishing, our blue fish pops up in the corner of the screen and explains why in plain language.
-
-- **Native:** Swift + SwiftUI, built for macOS 26 on Apple Silicon.
-- **Private:** everything runs on-device. Nothing on your screen leaves your computer.
-- **Free:** it only uses Apple frameworks and free data sources.
-- **Lightweight:** it waits for events instead of constantly scanning, so CPU usage stays near zero while idle.
-
-> **Status:** planning. No app code yet.
-
 ## How it works
 
 Detection happens in layers. The cheap checks run on every event, and the expensive ones only run when the earlier layers aren't sure.
