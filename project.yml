@@ -3,7 +3,7 @@ options:
   bundleIdPrefix: dev.luigischmitt
   deploymentTarget:
     macOS: "26.0"
-  developmentLanguage: pt-BR
+  developmentLanguage: en
 packages:
   Detection:
     path: Packages/Detection
@@ -22,7 +22,7 @@ targets:
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
         NSAppleEventsUsageDescription: >-
-          O Phishing Detector lê o endereço da aba ativa do Safari e do Chrome para avisar sobre sites suspeitos.
+          Phishing Detector reads the address of the active Safari or Chrome tab to warn you about suspicious sites. Nothing leaves your Mac.
     entitlements:
       path: App/Resources/PhishingDetector.entitlements
       properties:

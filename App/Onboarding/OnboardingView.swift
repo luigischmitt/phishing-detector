@@ -15,9 +15,9 @@ struct OnboardingView: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 6) {
-                Text(snapshot.isReady ? "Tudo certo!" : "Preciso de algumas permissões")
+                Text(snapshot.isReady ? "All set. I've got you!" : "Let me watch your back")
                     .font(.title2.bold())
-                Text("Assim eu consigo ver o endereço do site que você está abrindo e avisar se parecer falso. Tudo acontece no seu Mac: nada do que eu vejo sai do computador.")
+                Text("I check the sites you open and warn you about fakes. Everything stays on your Mac.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -28,11 +28,11 @@ struct OnboardingView: View {
                 ForEach(snapshot.installedBrowsers, id: \.self) { browserRow($0) }
             }
 
-            Text("Basta liberar um dos navegadores.")
+            Text("One browser is enough.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
 
-            Button(snapshot.isReady ? "Concluir" : "Depois") { onClose() }
+            Button(snapshot.isReady ? "Done" : "Later") { onClose() }
                 .keyboardShortcut(.defaultAction)
         }
         .padding(28)
@@ -43,11 +43,11 @@ struct OnboardingView: View {
 
     private var accessibilityRow: some View {
         PermissionRow(
-            title: String(localized: "Acessibilidade"),
-            detail: "Para perceber quando você troca de aba ou de site.",
+            title: String(localized: "Accessibility"),
+            detail: "So I notice when you switch tabs.",
             granted: snapshot.accessibilityGranted
         ) {
-            Button("Abrir ajustes") { permissions.requestAccessibility() }
+            Button("Open Settings") { permissions.requestAccessibility() }
         }
     }
 
@@ -60,9 +60,9 @@ struct OnboardingView: View {
         ) {
             switch state {
             case .denied:
-                Button("Abrir ajustes") { permissions.openAutomationSettings() }
+                Button("Open Settings") { permissions.openAutomationSettings() }
             default:
-                Button(state == .notRunning ? "Abrir e permitir" : "Permitir") {
+                Button(state == .notRunning ? "Open & allow" : "Allow") {
                     Task { await permissions.requestAutomation(for: browser) }
                 }
             }
@@ -71,9 +71,9 @@ struct OnboardingView: View {
 
     private func detail(for state: BrowserAutomation) -> LocalizedStringKey {
         switch state {
-        case .denied: "Foi negado. Ative o app em Automação nos Ajustes do Sistema."
-        case .notRunning: "Vou abrir o navegador para pedir a permissão."
-        default: "Para ler o endereço da aba ativa."
+        case .denied: "Denied. Turn it on in System Settings."
+        case .notRunning: "I'll open it to ask."
+        default: "So I can read the active tab's address."
         }
     }
 }
@@ -89,7 +89,7 @@ private struct PermissionRow<Action: View>: View {
             Image(systemName: granted ? "checkmark.circle.fill" : "circle")
                 .font(.title2)
                 .foregroundStyle(granted ? Color.green : Color.secondary)
-                .accessibilityLabel(granted ? "Liberado" : "Pendente")
+                .accessibilityLabel(granted ? "Granted" : "Pending")
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title).font(.headline)
                 Text(detail).font(.caption).foregroundStyle(.secondary)

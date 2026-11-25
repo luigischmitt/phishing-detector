@@ -21,7 +21,7 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
                 self?.window?.close()
             })
             let window = NSWindow(contentViewController: hosting)
-            window.title = String(localized: "Permissões")
+            window.title = String(localized: "Permissions")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.delegate = self

@@ -1,91 +1,91 @@
 {
-  "sourceLanguage" : "pt-BR",
+  "sourceLanguage" : "en",
   "strings" : {
-    "1 hora" : {
+    "1 hour" : {
       "extractionState" : "manual"
     },
-    "15 minutos" : {
+    "15 minutes" : {
       "extractionState" : "manual"
     },
-    "Abrir ajustes" : {
+    "Accessibility" : {
       "extractionState" : "manual"
     },
-    "Abrir e permitir" : {
+    "Active" : {
       "extractionState" : "manual"
     },
-    "Acessibilidade" : {
+    "All set. I've got you!" : {
       "extractionState" : "manual"
     },
-    "Assim eu consigo ver o endereço do site que você está abrindo e avisar se parecer falso. Tudo acontece no seu Mac: nada do que eu vejo sai do computador." : {
+    "Allow" : {
       "extractionState" : "manual"
     },
-    "Ativo" : {
+    "Denied. Turn it on in System Settings." : {
       "extractionState" : "manual"
     },
-    "Até reiniciar o app" : {
+    "Done" : {
       "extractionState" : "manual"
     },
-    "Basta liberar um dos navegadores." : {
+    "Granted" : {
       "extractionState" : "manual"
     },
-    "Concluir" : {
+    "History" : {
       "extractionState" : "manual"
     },
-    "Depois" : {
+    "I check the sites you open and warn you about fakes. Everything stays on your Mac." : {
       "extractionState" : "manual"
     },
-    "Dormindo: faltam permissões" : {
+    "I'll open it to ask." : {
       "extractionState" : "manual"
     },
-    "Foi negado. Ative o app em Automação nos Ajustes do Sistema." : {
+    "Later" : {
       "extractionState" : "manual"
     },
-    "Histórico" : {
+    "Let me watch your back" : {
       "extractionState" : "manual"
     },
-    "Liberado" : {
+    "One browser is enough." : {
       "extractionState" : "manual"
     },
-    "Para ler o endereço da aba ativa." : {
+    "Open & allow" : {
       "extractionState" : "manual"
     },
-    "Para perceber quando você troca de aba ou de site." : {
+    "Open Settings" : {
       "extractionState" : "manual"
     },
-    "Pausado" : {
+    "Pause" : {
       "extractionState" : "manual"
     },
-    "Pausado até %@" : {
+    "Paused" : {
       "extractionState" : "manual"
     },
-    "Pausar" : {
+    "Paused until %@" : {
       "extractionState" : "manual"
     },
-    "Pendente" : {
+    "Pending" : {
       "extractionState" : "manual"
     },
-    "Permissões" : {
+    "Permissions" : {
       "extractionState" : "manual"
     },
-    "Permissões…" : {
+    "Permissions…" : {
       "extractionState" : "manual"
     },
-    "Permitir" : {
+    "Quit" : {
       "extractionState" : "manual"
     },
-    "Preciso de algumas permissões" : {
+    "Resume" : {
       "extractionState" : "manual"
     },
-    "Retomar" : {
+    "Sleeping: permissions needed" : {
       "extractionState" : "manual"
     },
-    "Sair" : {
+    "So I can read the active tab's address." : {
       "extractionState" : "manual"
     },
-    "Tudo certo!" : {
+    "So I notice when you switch tabs." : {
       "extractionState" : "manual"
     },
-    "Vou abrir o navegador para pedir a permissão." : {
+    "Until the app restarts" : {
       "extractionState" : "manual"
     }
   },
