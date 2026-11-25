@@ -1,16 +1,36 @@
 {
   "sourceLanguage" : "pt-BR",
   "strings" : {
-    "15 minutos" : {},
-    "1 hora" : {},
-    "Até reiniciar o app" : {},
-    "Ativo" : {},
-    "Histórico" : {},
-    "Pausado" : {},
-    "Pausado até %@" : {},
-    "Pausar" : {},
-    "Retomar" : {},
-    "Sair" : {}
+    "15 minutos" : {
+      "extractionState" : "manual"
+    },
+    "1 hora" : {
+      "extractionState" : "manual"
+    },
+    "Até reiniciar o app" : {
+      "extractionState" : "manual"
+    },
+    "Ativo" : {
+      "extractionState" : "manual"
+    },
+    "Histórico" : {
+      "extractionState" : "manual"
+    },
+    "Pausado" : {
+      "extractionState" : "manual"
+    },
+    "Pausado até %@" : {
+      "extractionState" : "manual"
+    },
+    "Pausar" : {
+      "extractionState" : "manual"
+    },
+    "Retomar" : {
+      "extractionState" : "manual"
+    },
+    "Sair" : {
+      "extractionState" : "manual"
+    }
   },
   "version" : "1.0"
 }
