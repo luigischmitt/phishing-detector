@@ -5,6 +5,8 @@ import Observation
 @Observable
 final class PermissionsModel {
     private(set) var snapshot = PermissionSnapshot.unknown
+    /// Called whenever the snapshot changes.
+    @ObservationIgnored var onChange: (() -> Void)?
 
     private var pollTask: Task<Void, Never>?
     private var observers: [NSObjectProtocol] = []
@@ -48,7 +50,10 @@ final class PermissionsModel {
         }
         knownGranted = granted
         let new = PermissionSnapshot(accessibilityGranted: PermissionChecker.isAccessibilityGranted(), browsers: browsers)
-        if new != snapshot { snapshot = new }
+        if new != snapshot {
+            snapshot = new
+            onChange?()
+        }
     }
 
     // MARK: - Requests

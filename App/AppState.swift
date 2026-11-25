@@ -16,12 +16,31 @@ final class AppState {
     static let shared = AppState()
 
     let permissions = PermissionsModel()
+    let urlMonitor = BrowserURLMonitor()
     private(set) var status: MonitoringStatus = .active
     private var resumeTask: Task<Void, Never>?
     @ObservationIgnored private lazy var onboarding = OnboardingWindow(permissions: permissions)
 
     /// The fish sleeps, and nothing is watched, when paused or missing permissions.
     var isSleeping: Bool { status.isPaused || !permissions.snapshot.isReady }
+
+    private init() {
+        permissions.onChange = { [weak self] in self?.updateMonitoring() }
+        updateMonitoring()
+        // The detection pipeline will consume these; for now, debug builds just print them.
+        Task { [urlMonitor] in
+            for await event in urlMonitor.events {
+                #if DEBUG
+                print("[monitor] \(event.browser.displayName)\(event.isPrivate ? " (private)" : ""): \(event.url.absoluteString)")
+                #endif
+            }
+        }
+    }
+
+    /// Watches the browser only while the fish is awake.
+    private func updateMonitoring() {
+        urlMonitor.setEnabled(!isSleeping)
+    }
 
     func showPermissions() {
         onboarding.show()
@@ -33,9 +52,11 @@ final class AppState {
         resumeTask = nil
         guard let duration else {
             status = .paused(until: nil)
+            updateMonitoring()
             return
         }
         status = .paused(until: Date().addingTimeInterval(duration))
+        updateMonitoring()
         resumeTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
@@ -47,5 +68,6 @@ final class AppState {
         resumeTask?.cancel()
         resumeTask = nil
         status = .active
+        updateMonitoring()
     }
 }

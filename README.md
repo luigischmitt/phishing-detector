@@ -96,6 +96,10 @@ During development, ad-hoc signing makes macOS treat each rebuild as a new app, 
 defaults delete dev.luigischmitt.PhishingDetector
 ```
 
+### Browser URL monitor
+
+While the fish is awake and Safari or Chrome is in front, `App/Monitoring` emits one event per URL change (`AsyncStream<BrowserURLEvent>`). Debug builds print each one to the Xcode console as `[monitor] Safari: https://…`; release builds never log URLs. Nothing runs while another app is in front.
+
 ### Layout
 
 | Path | What |
