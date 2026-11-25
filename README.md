@@ -66,14 +66,3 @@ flowchart TD
 ```
 
 Blue nodes are the MVP. Dashed gray nodes come in later phases.
-
-## Roadmap
-
-```mermaid
-flowchart LR
-    F0["Phase 0 · Research<br/>Screenpipe, Vision,<br/>Foundation Models, dataset"]
-    F1["Phase 1 · MVP<br/>Browser URL<br/>+ heuristics + 🐟"]
-    F2["Phase 2 · Blocklists<br/>local feeds, lookup &lt; 1 ms"]
-    F3["Phase 3 · Email & OCR<br/>Accessibility, Vision,<br/>Foundation Models"]
-    F0 --> F1 --> F2 --> F3
-```
