@@ -102,7 +102,7 @@ While the fish is awake and Safari or Chrome is in front, `App/Monitoring` emits
 
 ### The fish
 
-When a page is judged suspicious or phishing, `App/Mascot` swims the fish in from the bottom-right corner of the screen you're working on, with a bubble that explains why. It never takes focus, shows over full-screen apps and on every Space, stays 15 s (paused while the mouse is over it) and doesn't repeat for the same URL in a session. "This is safe" silences the site for the session; persistence comes later. Try it from the menu ("Test alert") or, in debug builds, by launching with `-test-alert`.
+When a page is judged suspicious or phishing, `App/Mascot` swims the fish in from the top-right corner of the screen you're working on, with a bubble that explains why. It never takes focus, shows over full-screen apps and on every Space, stays 15 s (paused while the mouse is over it) and doesn't repeat for the same URL in a session. "This is safe" silences the site for the session; persistence comes later. Try it from the menu ("Test alert") or, in debug builds, by launching with `-test-alert`.
 
 ### Layout
 

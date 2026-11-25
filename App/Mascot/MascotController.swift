@@ -78,11 +78,11 @@ final class MascotController {
 
     // MARK: - Placement
 
-    /// Bottom-right corner of the screen the user is working on, flush with the edge
-    /// so the fish swims in from it.
+    /// Top-right corner of the screen the user is working on (just under the menu bar),
+    /// flush with the edge so the fish swims in from it.
     private static func origin(for size: NSSize) -> NSPoint {
         let area = activeScreen().visibleFrame
-        return NSPoint(x: area.maxX - size.width, y: area.minY)
+        return NSPoint(x: area.maxX - size.width, y: area.maxY - size.height)
     }
 
     /// The screen showing the front app's top window, else the one under the mouse.
