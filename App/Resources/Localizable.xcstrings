@@ -25,16 +25,25 @@
     "Done" : {
       "extractionState" : "manual"
     },
+    "Got it" : {
+      "extractionState" : "manual"
+    },
     "Granted" : {
       "extractionState" : "manual"
     },
     "History" : {
       "extractionState" : "manual"
     },
+    "Hmm, smells fishy" : {
+      "extractionState" : "manual"
+    },
     "I check the sites you open and warn you about fakes. Everything stays on your Mac." : {
       "extractionState" : "manual"
     },
     "I'll open it to ask." : {
+      "extractionState" : "manual"
+    },
+    "It's bait! Don't bite!" : {
       "extractionState" : "manual"
     },
     "Later" : {
@@ -70,6 +79,9 @@
     "Permissions…" : {
       "extractionState" : "manual"
     },
+    "Phishing" : {
+      "extractionState" : "manual"
+    },
     "Quit" : {
       "extractionState" : "manual"
     },
@@ -83,6 +95,15 @@
       "extractionState" : "manual"
     },
     "So I notice when you switch tabs." : {
+      "extractionState" : "manual"
+    },
+    "Suspicious" : {
+      "extractionState" : "manual"
+    },
+    "Test alert" : {
+      "extractionState" : "manual"
+    },
+    "This is safe" : {
       "extractionState" : "manual"
     },
     "Until the app restarts" : {

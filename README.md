@@ -100,6 +100,10 @@ defaults delete dev.luigischmitt.PhishingDetector
 
 While the fish is awake and Safari or Chrome is in front, `App/Monitoring` emits one event per URL change (`AsyncStream<BrowserURLEvent>`). Debug builds print each one to the Xcode console as `[monitor] Safari: https://…`; release builds never log URLs. Nothing runs while another app is in front.
 
+### The fish
+
+When a page is judged suspicious or phishing, `App/Mascot` swims the fish in from the bottom-right corner of the screen you're working on, with a bubble that explains why. It never takes focus, shows over full-screen apps and on every Space, stays 15 s (paused while the mouse is over it) and doesn't repeat for the same URL in a session. "This is safe" silences the site for the session; persistence comes later. Try it from the menu ("Test alert") or, in debug builds, by launching with `-test-alert`.
+
 ### Layout
 
 | Path | What |

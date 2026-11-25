@@ -60,6 +60,14 @@ public struct RiskAssessment: Equatable, Sendable {
     public let score: Double
     /// Strongest first.
     public let reasons: [Reason]
+    /// The site's registrable domain (`example.co.uk`), when the host has one.
+    public let registrableDomain: String?
+
+    public init(score: Double, reasons: [Reason], registrableDomain: String? = nil) {
+        self.score = score
+        self.reasons = reasons
+        self.registrableDomain = registrableDomain
+    }
 
     public static let safe = RiskAssessment(score: 0, reasons: [])
 

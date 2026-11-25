@@ -5,6 +5,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+        // `-test-alert` shows the fish right away, to try the panel without the menu.
+        if CommandLine.arguments.contains("-test-alert") { AppState.shared.showTestAlert() }
+        #endif
         let defaults = UserDefaults.standard
         guard !defaults.bool(forKey: Self.onboardingShownKey) else { return }
         defaults.set(true, forKey: Self.onboardingShownKey)

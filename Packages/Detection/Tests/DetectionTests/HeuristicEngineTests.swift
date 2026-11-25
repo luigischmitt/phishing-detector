@@ -155,6 +155,12 @@ struct HeuristicEngineTests {
         #expect(result.verdict(using: RiskThresholds(suspicious: 0.7, phishing: 0.9)) == .safe)
     }
 
+    @Test func exposesTheRegistrableDomain() {
+        #expect(assess("https://itau.com.br.verifica.ru/").registrableDomain == "verifica.ru")
+        #expect(assess("https://www.example.co.uk/a").registrableDomain == "example.co.uk")
+        #expect(assess("http://185.23.41.7/login").registrableDomain == nil)
+    }
+
     @Test func reasonsAreReadableMessages() {
         let result = assess("https://itau.com.br.verifica.ru/")
         #expect(result.reasons.first?.message.contains("Itaú") == true)

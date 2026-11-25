@@ -55,7 +55,7 @@ public struct HeuristicEngine: Sendable {
         if let brandReason = brandReason(for: parts) {
             reasons.append(brandReason)
         }
-        return Self.assessment(from: reasons)
+        return Self.assessment(from: reasons, registrableDomain: parts.registrableDomain)
     }
 
     // MARK: - Brands
@@ -126,10 +126,10 @@ public struct HeuristicEngine: Sendable {
 
     // MARK: - Helpers
 
-    private static func assessment(from reasons: [Reason]) -> RiskAssessment {
+    private static func assessment(from reasons: [Reason], registrableDomain: String? = nil) -> RiskAssessment {
         let sorted = reasons.sorted { $0.signal.weight > $1.signal.weight }
         let miss = sorted.reduce(1.0) { $0 * (1 - $1.signal.weight) }
-        return RiskAssessment(score: (1 - miss * 1).rounded(toPlaces: 3), reasons: sorted)
+        return RiskAssessment(score: (1 - miss).rounded(toPlaces: 3), reasons: sorted, registrableDomain: registrableDomain)
     }
 
     private static func unicodeLabel(_ label: String) -> String {
