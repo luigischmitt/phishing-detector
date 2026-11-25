@@ -113,7 +113,10 @@ struct MascotAlertView: View {
         guard let domain = model.alert.registrableDomain, host.hasSuffix(domain) else {
             return Text(verbatim: host).bold()
         }
-        let prefix = String(host.dropLast(domain.count))
-        return Text(verbatim: prefix).foregroundStyle(.secondary) + Text(verbatim: domain).bold()
+        var prefix = AttributedString(String(host.dropLast(domain.count)))
+        prefix.foregroundColor = .secondary
+        var site = AttributedString(domain)
+        site.inlinePresentationIntent = .stronglyEmphasized
+        return Text(prefix + site)
     }
 }
