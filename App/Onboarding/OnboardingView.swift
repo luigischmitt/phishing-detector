@@ -56,7 +56,7 @@ struct OnboardingView: View {
     /// Optional, so it sits below the required ones and never blocks "Done".
     private var screenRecordingRow: some View {
         PermissionRow(
-            title: String(localized: "Screen Recording (optional)"),
+            title: String(localized: "Screen Recording"),
             detail: "So I can read PDFs and images too.",
             granted: snapshot.screenRecordingGranted
         ) {
