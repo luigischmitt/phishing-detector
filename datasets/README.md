@@ -23,6 +23,17 @@ Totals: 300 phishing URLs and 366 legitimate ones (required minimum: 200 of each
 - **`legit_br.jsonl`**: public URLs of well-known sites, chosen by hand. No third-party data involved.
 - **`emails.jsonl`**: synthetic texts written for this project, with no real personal data. Domains in the phishing emails are made up. They stay in Portuguese on purpose, since the target users are Brazilian.
 
+## Feeds the app downloads (issue #16)
+
+These aren't committed; the app keeps its own copy in `~/Library/Application Support/PhishingDetector/Blocklists`, refreshed at most every 6 hours per feed with conditional requests.
+
+| Feed | URL | Terms |
+|---|---|---|
+| OpenPhish community | `https://openphish.com/feed.txt` | Free for non-commercial use ([terms](https://openphish.com/terms.html)) |
+| URLhaus (online URLs) | `https://urlhaus.abuse.ch/downloads/text_online/` | CC0; abuse.ch asks clients not to poll more than every 5 minutes ([terms](https://urlhaus.abuse.ch/api/#tos)) |
+| Phishing.Database (active domains) | `https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt` | MIT ([repo](https://github.com/Phishing-Database/Phishing.Database)) |
+| PhishTank | — | Not used: downloads need an account and an application key |
+
 ## Caveats
 
 - The phishing URLs are **real and may still be live**. Do not open them in a browser; the dataset is for text analysis only.

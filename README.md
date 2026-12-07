@@ -120,6 +120,10 @@ For windows that expose almost no text through Accessibility (a PDF or image in 
 
 When the email or OCR heuristics land in the gray zone, `App/Judge` asks Apple Intelligence's on-device model (`SystemLanguageModel`, never Private Cloud Compute) for a typed verdict with a one-sentence reason, which the fish shows first. Only a short excerpt is sent (sender, subject, first lines, links), one request at a time, with an 8 s timeout. Without Apple Intelligence the app keeps working on layers 1–4. Evaluation steps and results: `docs/foundation-models-metrics.md`.
 
+### Phishing lists
+
+`FeedUpdater` (in `Packages/Detection`) keeps local copies of public phishing lists in `~/Library/Application Support/PhishingDetector/Blocklists`: the OpenPhish community feed, URLhaus (online URLs) and Phishing.Database (active domains). PhishTank needs an account and a key, so it's not included. The app checks shortly after launch and then about every 6 hours (`NSBackgroundActivityScheduler`), sending ETag / If-Modified-Since so an unchanged list isn't downloaded again. A failed download keeps the last good copy. Only the lists are downloaded: the sites you visit are never sent anywhere. The menu shows when the lists were last updated.
+
 ### History and trusted sites
 
 Alerts and trusted sites are kept with SwiftData in `~/Library/Application Support/PhishingDetector/History.store`. Only the host is stored, never the full URL, and private Chrome tabs are never recorded. The last 500 alerts show in the menu's "History…" window, with what you did about each one; the "Trusted sites" tab lets you remove a site from the allowlist. In debug builds, `-show-history` opens the window at launch.
