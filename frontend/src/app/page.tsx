@@ -2,6 +2,7 @@ import Image from "next/image";
 import fish from "@/assets/fish.png";
 import { AlertDemo } from "@/components/AlertDemo";
 import { Bubbles, Seaweed } from "@/components/Decorations";
+import { HeroFish } from "@/components/HeroFish";
 import { DOWNLOAD_FILENAME, DOWNLOAD_URL } from "@/lib/download";
 import styles from "./page.module.css";
 
@@ -45,12 +46,7 @@ export default function Home() {
         <section className={styles.tinted}>
           <Bubbles side="right" />
           <div className={styles.hero}>
-            <Image
-              src={fish}
-              alt="Peixinho azul do Phishing Detector"
-              className={styles.heroFish}
-              priority
-            />
+            <HeroFish />
             <h1 className={styles.title}>Phishing Detector</h1>
             <p className={styles.lede}>
               Um peixinho que fica de olho na sua tela e avisa quando algo cheira a golpe.
