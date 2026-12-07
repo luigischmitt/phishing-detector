@@ -2,6 +2,8 @@ import ApplicationServices
 
 /// Calls `onChange` when the watched app's focused window, or that window's title,
 /// changes. In a browser that's switching tabs, navigating and switching windows.
+/// With `watchContent`, also when the window's contents change (a new email shown in
+/// Mail keeps the same title), so callers should debounce.
 ///
 /// Event-driven: it costs nothing while nothing happens. Must be created and
 /// stopped on the main thread; fails (returns `nil`) without Accessibility access.
@@ -16,11 +18,14 @@ final class AccessibilityWatcher {
     private static let focusedWindowChanged = "AXFocusedWindowChanged" as CFString
     private static let mainWindowChanged = "AXMainWindowChanged" as CFString
     private static let titleChanged = "AXTitleChanged" as CFString
+    private static let contentNotifications = ["AXValueChanged", "AXLayoutChanged", "AXSelectedChildrenChanged", "AXSelectedRowsChanged"] as [CFString]
+    private let watchContent: Bool
 
-    init?(pid: pid_t, onChange: @escaping () -> Void) {
+    init?(pid: pid_t, watchContent: Bool = false, onChange: @escaping () -> Void) {
         guard AXIsProcessTrusted() else { return nil }
         appElement = AXUIElementCreateApplication(pid)
         self.onChange = onChange
+        self.watchContent = watchContent
 
         let callback: AXObserverCallback = { _, _, notification, refcon in
             guard let refcon else { return }
@@ -35,6 +40,10 @@ final class AccessibilityWatcher {
         let context = Unmanaged.passUnretained(self).toOpaque()
         AXObserverAddNotification(created, appElement, Self.focusedWindowChanged, context)
         AXObserverAddNotification(created, appElement, Self.mainWindowChanged, context)
+        if watchContent {
+            // Registered on the app, these cover every element in it.
+            for name in Self.contentNotifications { AXObserverAddNotification(created, appElement, name, context) }
+        }
         CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(created), .defaultMode)
         watchFocusedWindow()
     }

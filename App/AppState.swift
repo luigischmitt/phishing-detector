@@ -18,6 +18,7 @@ final class AppState {
 
     let permissions = PermissionsModel()
     let urlMonitor = BrowserURLMonitor()
+    let emailMonitor = EmailMonitor()
     let mascot = MascotController()
     let history = HistoryStore()
     private(set) var status: MonitoringStatus = .active
@@ -36,6 +37,27 @@ final class AppState {
                 self?.handle(event)
             }
         }
+        Task { [weak self, emailMonitor] in
+            for await event in emailMonitor.events {
+                self?.handle(event)
+            }
+        }
+    }
+
+    /// The pipeline for an email on screen: email heuristics, allowlist, then the fish.
+    /// Words alone don't wake the fish here (the screen may be an inbox list): those
+    /// cases wait for the on-device model.
+    private func handle(_ event: EmailEvent) {
+        let result = EmailEngine.default.assess(event.message)
+        #if DEBUG
+        print("[email]   \(event.client.displayName): \(event.message.body.count) chars, \(event.message.links.count) links, read in \(event.readTime)")
+        print("[risk]    \(result.risk.verdict()) score=\(result.risk.score) textOnly=\(result.isTextOnly) unsure=\(result.needsSecondOpinion) \(result.risk.reasons.map(\.message))")
+        #endif
+        guard !result.isTextOnly else { return }
+        if let site = result.suspectDomain, history.isAllowed(site) { return }
+        let fingerprint = String(event.message.body.prefix(400).hashValue, radix: 36)
+        guard let alert = MascotAlert(email: result, client: event.client, fingerprint: fingerprint) else { return }
+        present(alert, remember: true)
     }
 
     /// The detection pipeline for one URL: allowlist, then heuristics, then the fish.
@@ -81,6 +103,7 @@ final class AppState {
     /// Watches the browser only while the fish is awake.
     private func updateMonitoring() {
         urlMonitor.setEnabled(!isSleeping)
+        emailMonitor.setEnabled(!isSleeping)
     }
 
     /// Shows the fish with a made-up phishing page, to see what an alert looks like.

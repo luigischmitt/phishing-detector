@@ -108,6 +108,10 @@ When a page is judged suspicious or phishing, `App/Mascot` swims the fish in fro
 
 `EmailEngine` (in `Packages/Detection`) scores an email's text: every link goes through the URL engine, and it also checks the sender's domain against the brand the email claims to be, links whose text shows one site but open another, and the usual scam script (threat to block an account, rush, password or card request, prize, fee). Sentences with a negation ("we never ask for your password") don't count. Words alone never reach "phishing"; gray cases are flagged `needsSecondOpinion` for the on-device model. On `datasets/emails.jsonl`: 10/10 phishing caught, 0/10 legitimate emails flagged, 3 sent to the model.
 
+### Email reader
+
+While Mail.app is in front, or Safari/Chrome shows Gmail (window title ending in " - Gmail"), `App/Monitoring/Email` reads the open email through Accessibility: static text and links (with their visible text), skipping toolbars, buttons and Mail's mailbox and message lists. It reacts to window and content changes (debounced 700 ms), stops at 5,000 nodes or 20,000 characters, and skips re-reading when the text didn't change. The text goes to `EmailEngine`; the fish only shows up when a link, the sender or a link's text is to blame, since an inbox list full of subjects could otherwise trip it. Text-only cases wait for the on-device model (#23). `demo/fake-gmail-pix.html` is a fictional email whose tab title mimics Gmail, for demos without a real inbox.
+
 ### History and trusted sites
 
 Alerts and trusted sites are kept with SwiftData in `~/Library/Application Support/PhishingDetector/History.store`. Only the host is stored, never the full URL, and private Chrome tabs are never recorded. The last 500 alerts show in the menu's "History…" window, with what you did about each one; the "Trusted sites" tab lets you remove a site from the allowlist. In debug builds, `-show-history` opens the window at launch.

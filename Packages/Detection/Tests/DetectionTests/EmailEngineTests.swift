@@ -129,6 +129,20 @@ struct EmailEngineTests {
         let result = engine.assess(plainText: "Sua conta será bloqueada imediatamente. Clique aqui e confirme sua senha.")
         #expect(result.risk.verdict() != .phishing)
         #expect(result.needsSecondOpinion)
+        #expect(result.isTextOnly)
+    }
+
+    @Test func aBadLinkIsEvidence() {
+        let result = engine.assess(plainText: "Sua conta será bloqueada. Acesse http://nubank-validacao.top/login")
+        #expect(!result.isTextOnly)
+        #expect(result.suspectDomain == "nubank-validacao.top")
+    }
+
+    @Test func aBadSenderIsEvidence() {
+        let email = EmailMessage(sender: "Correios <entrega@rastreio-br.com>", subject: "Correios: sua encomenda", body: "Veja o status.")
+        let result = engine.assess(email)
+        #expect(!result.isTextOnly)
+        #expect(result.suspectDomain == "rastreio-br.com")
     }
 
     @Test func plainEmailNeedsNoSecondOpinion() {
