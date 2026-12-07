@@ -20,6 +20,7 @@ struct MenuContent: View {
         }
 
         Button("Permissions…") { state.showPermissions() }
+        Button("Google Safe Browsing…") { state.showSafeBrowsing() }
         Button("Update phishing lists") { Task { await state.feeds.update(force: true) } }
             .disabled(state.feeds.isUpdating)
         Button("Test alert") { state.showTestAlert() }

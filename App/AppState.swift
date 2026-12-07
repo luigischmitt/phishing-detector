@@ -22,10 +22,12 @@ final class AppState {
     let mascot = MascotController()
     let history = HistoryStore()
     let feeds = FeedScheduler()
+    let safeBrowsing = SafeBrowsingModel()
     private(set) var status: MonitoringStatus = .active
     private var resumeTask: Task<Void, Never>?
     @ObservationIgnored private lazy var onboarding = OnboardingWindow(permissions: permissions)
     @ObservationIgnored private lazy var historyWindow = HistoryWindow(state: self)
+    @ObservationIgnored private lazy var safeBrowsingWindow = SafeBrowsingWindow(model: safeBrowsing)
 
     /// The fish sleeps, and nothing is watched, when paused or missing permissions.
     var isSleeping: Bool { status.isPaused || !permissions.snapshot.isReady }
@@ -79,8 +81,17 @@ final class AppState {
         #if DEBUG
         print("[risk]    \(risk.verdict()) score=\(risk.score) \(risk.reasons.map(\.message))")
         #endif
-        guard let alert = MascotAlert(url: event.url, assessment: risk) else { return }
-        present(alert, remember: !event.isPrivate)
+        if let alert = MascotAlert(url: event.url, assessment: risk) {
+            present(alert, remember: !event.isPrivate)
+            return
+        }
+        // Local layers found nothing. If the user opted in, ask Safe Browsing (prefixes only).
+        guard safeBrowsing.settings.isActive else { return }
+        Task { [weak self] in
+            guard let self, case .flagged = await self.safeBrowsing.check(event.url) else { return }
+            let flagged = SafeBrowsingVerdict.assessment(adding: risk, url: event.url)
+            if let alert = MascotAlert(url: event.url, assessment: flagged) { self.present(alert, remember: !event.isPrivate) }
+        }
     }
 
     /// Shows the fish and, unless the tab is private, keeps the alert in the history.
@@ -99,6 +110,10 @@ final class AppState {
     func allowAgain(_ site: String) { history.allow(site) }
     func removeFromAllowlist(_ site: String) { history.disallow(site) }
     func clearHistory() { history.clearHistory() }
+
+    func showSafeBrowsing() {
+        safeBrowsingWindow.show()
+    }
 
     func showHistory() {
         historyWindow.show()
