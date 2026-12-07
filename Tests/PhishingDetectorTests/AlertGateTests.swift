@@ -46,13 +46,8 @@ struct AlertGateTests {
         #expect(other)
     }
 
-    @Test func markingSafeSilencesTheWholeSite() {
-        var gate = AlertGate()
-        let a = alert("https://itau.com.br.verifica.ru/a")
-        gate.markSafe(a)
-        let sameSite = gate.shouldShow(alert("https://itau.com.br.verifica.ru/b"))
-        let otherSite = gate.shouldShow(alert("https://nubank-cliente.com/"))
-        #expect(!sameSite)
-        #expect(otherSite)
+    @Test func siteIsTheRegistrableDomain() {
+        #expect(alert("https://itau.com.br.verifica.ru/a").site == "verifica.ru")
+        #expect(alert("http://185.23.41.7/login").site == "185.23.41.7")
     }
 }

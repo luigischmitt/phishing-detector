@@ -161,6 +161,22 @@ struct HeuristicEngineTests {
         #expect(assess("http://185.23.41.7/login").registrableDomain == nil)
     }
 
+    @Test func siteKeyIsTheRegistrableDomainOrTheHost() {
+        func key(_ string: String) -> String? { HeuristicEngine.default.siteKey(for: URL(string: string)!) }
+        #expect(key("https://itau.com.br.verifica.ru/login") == "verifica.ru")
+        #expect(key("https://WWW.Example.CO.UK./a") == "example.co.uk")
+        #expect(key("http://185.23.41.7/login") == "185.23.41.7")
+        #expect(key("http://localhost:8080/") == "localhost")
+        #expect(key("file:///tmp/a.html") == nil)
+    }
+
+    @Test func siteKeyMatchesTheAssessedDomain() {
+        for string in ["https://xn--pple-43d.com/", "https://nubank-cliente.com/", "https://a.b.example.co.uk/"] {
+            let url = URL(string: string)!
+            #expect(HeuristicEngine.default.siteKey(for: url) == HeuristicEngine.default.assess(url: url).registrableDomain)
+        }
+    }
+
     @Test func reasonsAreReadableMessages() {
         let result = assess("https://itau.com.br.verifica.ru/")
         #expect(result.reasons.first?.message.contains("Itaú") == true)

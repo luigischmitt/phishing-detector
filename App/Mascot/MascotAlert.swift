@@ -7,6 +7,9 @@ struct MascotAlert: Equatable {
     let host: String
     /// The part of `host` that is the site's own domain, to highlight it.
     let registrableDomain: String?
+    /// What "This is safe" remembers: the site, not the single page.
+    let site: String
+    let score: Double
     let verdict: Verdict
     let reasons: [String]
 
@@ -19,12 +22,11 @@ struct MascotAlert: Equatable {
         self.url = url
         self.host = url.host(percentEncoded: false) ?? url.absoluteString
         self.registrableDomain = assessment.registrableDomain
+        self.site = HeuristicEngine.default.siteKey(for: url) ?? host
+        self.score = assessment.score
         self.verdict = verdict
         self.reasons = assessment.reasons.prefix(Self.maxReasons).map(\.message)
     }
-
-    /// What "This is safe" remembers: the site, not the single page.
-    var allowKey: String { registrableDomain ?? host }
 
     var title: String {
         verdict == .phishing ? String(localized: "It's bait! Don't bite!") : String(localized: "Hmm, smells fishy")

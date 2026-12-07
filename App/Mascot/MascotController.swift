@@ -8,23 +8,25 @@ final class MascotController {
     private var panel: MascotPanel?
     private var model: MascotAlertModel?
     private var dismissTask: Task<Void, Never>?
+    /// Told once what the user did with the alert on screen.
+    private var onResult: ((AlertAction) -> Void)?
 
     /// How long it stays when nobody touches it. The clock stops while the mouse is over it.
     private static let visibleFor: TimeInterval = 15
 
-    /// `force` skips the "already shown" memory, for the menu's test alert.
-    func show(_ alert: MascotAlert, force: Bool = false) {
-        if !force, !gate.shouldShow(alert) { return }
+    /// Returns whether the fish showed up. `force` skips the "already shown" memory, for
+    /// the menu's test alert. `onResult` hears what the user did, once.
+    @discardableResult
+    func show(_ alert: MascotAlert, force: Bool = false, onResult: ((AlertAction) -> Void)? = nil) -> Bool {
+        if !force, !gate.shouldShow(alert) { return false }
         closeNow()
+        self.onResult = onResult
 
         let model = MascotAlertModel(alert: alert)
         let view = MascotAlertView(
             model: model,
-            onGotIt: { [weak self] in self?.dismiss() },
-            onSafe: { [weak self] in
-                self?.gate.markSafe(alert)
-                self?.dismiss()
-            }
+            onGotIt: { [weak self] in self?.dismiss(.gotIt) },
+            onSafe: { [weak self] in self?.dismiss(.markedSafe) }
         )
         let hosting = NSHostingView(rootView: view)
         let size = hosting.fittingSize
@@ -43,10 +45,12 @@ final class MascotController {
             .priority: NSAccessibilityPriorityLevel.high.rawValue,
         ])
         startDismissTimer()
+        return true
     }
 
     /// Swims out, then closes.
-    func dismiss() {
+    func dismiss(_ action: AlertAction = .noAnswer) {
+        finish(action)
         dismissTask?.cancel()
         guard let model, let panel else { return }
         model.isPresented = false
@@ -56,7 +60,15 @@ final class MascotController {
         }
     }
 
+    private func finish(_ action: AlertAction) {
+        let onResult = self.onResult
+        self.onResult = nil
+        onResult?(action)
+    }
+
+    /// An alert replaced before anyone answered keeps `.noAnswer`.
     private func closeNow() {
+        onResult = nil
         dismissTask?.cancel()
         panel?.orderOut(nil)
         panel = nil
@@ -72,7 +84,7 @@ final class MascotController {
                 guard !Task.isCancelled, let self, let model = self.model else { return }
                 if !model.isHovering { remaining -= 0.25 }
             }
-            self?.dismiss()
+            self?.dismiss(.timedOut)
         }
     }
 

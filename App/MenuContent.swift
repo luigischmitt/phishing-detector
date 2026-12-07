@@ -21,8 +21,7 @@ struct MenuContent: View {
         Button("Permissions…") { state.showPermissions() }
         Button("Test alert") { state.showTestAlert() }
 
-        Button("History") {}
-            .disabled(true) // Placeholder until the history issue lands.
+        Button("History…") { state.showHistory() }
 
         Divider()
 

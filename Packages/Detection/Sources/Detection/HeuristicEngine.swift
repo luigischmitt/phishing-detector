@@ -23,10 +23,9 @@ public struct HeuristicEngine: Sendable {
             flag(.unusualPort, "It uses an unusual port (\(port)).")
         }
 
-        guard var host = url.host(percentEncoded: false)?.lowercased(), !host.isEmpty else {
+        guard let host = Self.normalizedHost(of: url) else {
             return Self.assessment(from: reasons)
         }
-        if host.hasSuffix(".") { host.removeLast() }
 
         if Self.isIPAddress(host) {
             flag(.rawIPAddress, "It points to a raw IP address instead of a website name.")
@@ -56,6 +55,16 @@ public struct HeuristicEngine: Sendable {
             reasons.append(brandReason)
         }
         return Self.assessment(from: reasons, registrableDomain: parts.registrableDomain)
+    }
+
+    /// What identifies the site behind `url` for the allowlist: its registrable domain
+    /// (`itau.com.br.verifica.ru` → `verifica.ru`), else the bare host (raw IPs, single labels).
+    /// Cheap and network-free, so it can run before the heuristics.
+    public func siteKey(for url: URL) -> String? {
+        guard let host = Self.normalizedHost(of: url) else { return nil }
+        if Self.isIPAddress(host) { return host }
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false).map { Self.unicodeLabel(String($0)) }
+        return suffixes.split(labels: labels)?.registrableDomain ?? host
     }
 
     // MARK: - Brands
@@ -130,6 +139,13 @@ public struct HeuristicEngine: Sendable {
         let sorted = reasons.sorted { $0.signal.weight > $1.signal.weight }
         let miss = sorted.reduce(1.0) { $0 * (1 - $1.signal.weight) }
         return RiskAssessment(score: (1 - miss).rounded(toPlaces: 3), reasons: sorted, registrableDomain: registrableDomain)
+    }
+
+    /// Lowercased, without the trailing dot; `nil` when the URL has no host.
+    private static func normalizedHost(of url: URL) -> String? {
+        guard var host = url.host(percentEncoded: false)?.lowercased(), !host.isEmpty else { return nil }
+        if host.hasSuffix(".") { host.removeLast() }
+        return host.isEmpty ? nil : host
     }
 
     private static func unicodeLabel(_ label: String) -> String {
