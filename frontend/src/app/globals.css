@@ -1,0 +1,35 @@
+:root {
+  --ink: #142033;
+  --muted: #5a6578;
+  --page: #fafbfd;
+  --tint: #e3eafb;
+  --blue: #2c55c9;
+  --blue-dark: #1e3f9e;
+  --line: #dce2ec;
+  --skeleton: #e9edf3;
+  --chrome: #eef1f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--page);
+}
+
+body {
+  font-family: var(--font-nunito), sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--blue);
+}
+
+a:hover {
+  color: var(--blue-dark);
+}
