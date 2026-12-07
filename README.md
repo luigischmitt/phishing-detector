@@ -90,7 +90,16 @@ xcodebuild -project PhishingDetector.xcodeproj -scheme PhishingDetector test   #
 
 On first launch the app opens a window that explains and requests Accessibility and Automation (Safari / Chrome). Until they are granted the fish stays asleep and nothing is watched. Reopen the window any time from the menu ("Permissões…").
 
-During development, ad-hoc signing makes macOS treat each rebuild as a new app, so you may need to remove and re-add the app under System Settings → Privacy & Security → Accessibility. To see the first-run window again:
+By default the app is signed ad hoc, so macOS treats each rebuild as a new app and forgets its permissions. To keep them across rebuilds, sign with your own (free) Apple Development certificate: add your Apple ID in Xcode → Settings → Accounts, then create `Config/Signing.local.xcconfig` (git-ignored):
+
+```
+DEVELOPMENT_TEAM = ABCDE12345
+CODE_SIGN_IDENTITY = Apple Development
+```
+
+After switching, reset the old grants once with `tccutil reset All dev.luigischmitt.PhishingDetector`. When macOS asks to "Quit & Reopen" after granting Screen Recording, choose "Later" and rerun from Xcode, so the debugger stays attached.
+
+To see the first-run window again:
 
 ```bash
 defaults delete dev.luigischmitt.PhishingDetector
