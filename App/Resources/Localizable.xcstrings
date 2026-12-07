@@ -64,6 +64,9 @@
     "Let me watch your back" : {
       "extractionState" : "manual"
     },
+    "Lists updated %@" : {
+      "extractionState" : "manual"
+    },
     "Marked as safe" : {
       "extractionState" : "manual"
     },
@@ -109,6 +112,9 @@
     "Phishing" : {
       "extractionState" : "manual"
     },
+    "Phishing lists: not downloaded yet" : {
+      "extractionState" : "manual"
+    },
     "Quit" : {
       "extractionState" : "manual"
     },
@@ -152,6 +158,12 @@
       "extractionState" : "manual"
     },
     "Until the app restarts" : {
+      "extractionState" : "manual"
+    },
+    "Update phishing lists" : {
+      "extractionState" : "manual"
+    },
+    "Updating phishing lists…" : {
       "extractionState" : "manual"
     },
     "•" : {}

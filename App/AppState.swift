@@ -21,6 +21,7 @@ final class AppState {
     let emailMonitor = EmailMonitor()
     let mascot = MascotController()
     let history = HistoryStore()
+    let feeds = FeedScheduler()
     private(set) var status: MonitoringStatus = .active
     private var resumeTask: Task<Void, Never>?
     @ObservationIgnored private lazy var onboarding = OnboardingWindow(permissions: permissions)
@@ -32,6 +33,8 @@ final class AppState {
     private init() {
         permissions.onChange = { [weak self] in self?.updateMonitoring() }
         updateMonitoring()
+        // Lists update even while the fish sleeps: they're ready the moment it wakes.
+        feeds.start()
         Task { [weak self, urlMonitor] in
             for await event in urlMonitor.events {
                 self?.handle(event)

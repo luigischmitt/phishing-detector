@@ -112,6 +112,10 @@ When a page is judged suspicious or phishing, `App/Mascot` swims the fish in fro
 
 While Mail.app is in front, or Safari/Chrome shows Gmail (window title ending in " - Gmail"), `App/Monitoring/Email` reads the open email through Accessibility: static text and links (with their visible text), skipping toolbars, buttons and Mail's mailbox and message lists. It reacts to window and content changes (debounced 700 ms), stops at 5,000 nodes or 20,000 characters, and skips re-reading when the text didn't change. The text goes to `EmailEngine`; the fish only shows up when a link, the sender or a link's text is to blame, since an inbox list full of subjects could otherwise trip it. Text-only cases wait for the on-device model (#23). `demo/fake-gmail-pix.html` is a fictional email whose tab title mimics Gmail, for demos without a real inbox.
 
+### Phishing lists
+
+`FeedUpdater` (in `Packages/Detection`) keeps local copies of public phishing lists in `~/Library/Application Support/PhishingDetector/Blocklists`: the OpenPhish community feed, URLhaus (online URLs) and Phishing.Database (active domains). PhishTank needs an account and a key, so it's not included. The app checks shortly after launch and then about every 6 hours (`NSBackgroundActivityScheduler`), sending ETag / If-Modified-Since so an unchanged list isn't downloaded again. A failed download keeps the last good copy. Only the lists are downloaded: the sites you visit are never sent anywhere. The menu shows when the lists were last updated.
+
 ### History and trusted sites
 
 Alerts and trusted sites are kept with SwiftData in `~/Library/Application Support/PhishingDetector/History.store`. Only the host is stored, never the full URL, and private Chrome tabs are never recorded. The last 500 alerts show in the menu's "History…" window, with what you did about each one; the "Trusted sites" tab lets you remove a site from the allowlist. In debug builds, `-show-history` opens the window at launch.
