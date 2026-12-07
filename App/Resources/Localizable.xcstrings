@@ -10,6 +10,9 @@
     "15 minutes" : {
       "extractionState" : "manual"
     },
+    "A list of short codes for known scam sites is downloaded from Google." : {
+      "extractionState" : "manual"
+    },
     "Accessibility" : {
       "extractionState" : "manual"
     },
@@ -28,10 +31,28 @@
     "Clear history" : {
       "extractionState" : "manual"
     },
+    "Couldn't update the Safe Browsing list. Check your API key." : {
+      "extractionState" : "manual"
+    },
     "Denied. Turn it on in System Settings." : {
       "extractionState" : "manual"
     },
     "Done" : {
+      "extractionState" : "manual"
+    },
+    "Each site you visit is turned into codes on your Mac and compared with that list." : {
+      "extractionState" : "manual"
+    },
+    "Free for non-commercial use. Create a key in the Google Cloud console with the Safe Browsing API turned on. It's stored in your Keychain." : {
+      "extractionState" : "manual"
+    },
+    "Google Safe Browsing" : {
+      "extractionState" : "manual"
+    },
+    "Google Safe Browsing…" : {
+      "extractionState" : "manual"
+    },
+    "Google still sees your IP address when the app talks to it." : {
       "extractionState" : "manual"
     },
     "Got it" : {
@@ -82,6 +103,9 @@
     "One browser is enough." : {
       "extractionState" : "manual"
     },
+    "Only on a match, a 4-byte code (never the address) is sent to Google to confirm it." : {
+      "extractionState" : "manual"
+    },
     "Only the site's address is kept, never the full link." : {
       "extractionState" : "manual"
     },
@@ -89,6 +113,9 @@
       "extractionState" : "manual"
     },
     "Open Settings" : {
+      "extractionState" : "manual"
+    },
+    "Optional extra protection. Off by default." : {
       "extractionState" : "manual"
     },
     "Pause" : {
@@ -122,6 +149,9 @@
       "extractionState" : "manual"
     },
     "Resume" : {
+      "extractionState" : "manual"
+    },
+    "Save" : {
       "extractionState" : "manual"
     },
     "Screen Recording (optional)" : {
@@ -173,6 +203,12 @@
       "extractionState" : "manual"
     },
     "Updating phishing lists…" : {
+      "extractionState" : "manual"
+    },
+    "Use Google Safe Browsing" : {
+      "extractionState" : "manual"
+    },
+    "Your API key" : {
       "extractionState" : "manual"
     },
     "•" : {}
