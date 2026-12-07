@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phishing Detector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2C55C9;
+    --blue-soft: #E3EAFB;
+    --ink: #142033;
+    --muted: #5A6578;
+    --red: #C93A2C;
+    --red-soft: #FBE6E3;
+    --bg: #FAFBFD;
+    --card: #FFFFFF;
+    --line: #DCE2EC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0E1626; font-family: "Nunito", system-ui, sans-serif; color: var(--ink); overflow: hidden; }
+
+  .deck { position: fixed; inset: 0; display: grid; place-items: center; }
+  .slide {
+    position: absolute; width: 1280px; height: 720px; background: var(--bg);
+    padding: 72px 88px; display: none; flex-direction: column;
+    transform-origin: center center; border-radius: 6px; overflow: hidden;
+  }
+  .slide.active { display: flex; }
+  .slide::after { /* soft waves at the bottom */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px;
+    background: radial-gradient(60px 18px at 60px 90px, var(--blue-soft) 98%, transparent) repeat-x;
+    background-size: 120px 90px; opacity: .8; pointer-events: none;
+  }
+
+  .kicker { font-size: 20px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 14px; }
+  h1 { font-size: 76px; font-weight: 800; line-height: 1.05; }
+  h2 { font-size: 52px; font-weight: 800; line-height: 1.1; margin-bottom: 36px; }
+  p, li { font-size: 28px; line-height: 1.45; }
+  .muted { color: var(--muted); }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .num { position: absolute; right: 36px; bottom: 26px; font-size: 16px; color: var(--muted); z-index: 2; }
+
+  /* 1 · cover */
+  .cover { flex-direction: row !important; align-items: center; gap: 56px; background: linear-gradient(135deg, var(--blue-soft), var(--bg) 60%); }
+  .cover img { width: 420px; flex: none; filter: drop-shadow(0 16px 28px rgba(44,85,201,.25)); animation: swim 4s ease-in-out infinite; }
+  .cover .tag { font-size: 32px; margin-top: 22px; color: var(--muted); max-width: 640px; }
+  .cover .meta { margin-top: 44px; font-size: 20px; color: var(--muted); }
+  @keyframes swim { 50% { transform: translateY(-10px) rotate(-2deg); } }
+
+  /* 2 · problem */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .email {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(20,32,51,.08); padding: 26px 28px; font-size: 21px; line-height: 1.5;
+  }
+  .email .from { font-size: 16px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 14px; }
+  .email .subj { font-weight: 800; font-size: 23px; margin-bottom: 10px; }
+  .hl { background: var(--red-soft); color: var(--red); border-radius: 4px; padding: 0 4px; font-weight: 700; }
+  .link { color: var(--blue); text-decoration: underline; word-break: break-all; }
+  .bullets { list-style: none; display: grid; gap: 22px; }
+  .bullets li { padding-left: 46px; position: relative; }
+  .bullets li .ic { position: absolute; left: 0; top: 2px; font-size: 30px; }
+  .footnote { font-size: 16px; color: var(--muted); margin-top: 18px; }
+
+  /* 3 · process */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 18px; }
+  .step {
+    background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 26px 22px 24px;
+    position: relative; min-height: 220px;
+  }
+  .step .n { font-size: 18px; font-weight: 800; color: var(--muted); }
+  .step .em { font-size: 48px; margin: 8px 0 10px; }
+  .step h3 { font-size: 28px; font-weight: 800; }
+  .step p { font-size: 20px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+  .step:not(:last-child)::after {
+    content: "→"; position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+    font-size: 26px; color: var(--muted); font-weight: 800;
+  }
+  .step.target { border-color: var(--blue); background: var(--blue-soft); }
+  .step.target .n { color: var(--blue); }
+  .brackets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 18px; font-size: 20px; }
+  .brackets div { border-top: 3px solid; padding-top: 10px; }
+  .b-spam { grid-column: 1 / 2; border-color: var(--line); color: var(--muted); }
+  .b-us { grid-column: 3 / 5; border-color: var(--blue); color: var(--blue); font-weight: 800; }
+
+  /* 4 · proposal */
+  .proposal { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+  .screen {
+    position: relative; height: 380px; border-radius: 16px; background: #fff; border: 1px solid var(--line);
+    box-shadow: 0 16px 36px rgba(20,32,51,.12); overflow: hidden;
+  }
+  .screen .menubar { height: 28px; background: #EEF1F6; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 14px; font-size: 14px; color: var(--muted); }
+  .screen .menubar img { height: 16px; }
+  .screen .browser { margin: 18px; border: 1px solid var(--line); border-radius: 10px; height: 300px; }
+  .screen .addr { margin: 10px; padding: 6px 12px; border-radius: 8px; background: #F2F4F7; font-size: 15px; color: var(--muted); }
+  .screen .fake { margin: 22px 26px; display: grid; gap: 12px; }
+  .screen .fake span { display: block; height: 14px; border-radius: 7px; background: #E9EDF3; }
+  .bubble {
+    position: absolute; top: 110px; right: 18px; width: 290px; background: #fff; border: 2px solid var(--blue);
+    border-radius: 16px; padding: 14px 16px 14px 92px; box-shadow: 0 10px 24px rgba(44,85,201,.25);
+    font-size: 15px; line-height: 1.4;
+  }
+  .bubble img { position: absolute; left: 8px; top: 12px; width: 78px; }
+  .bubble b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .rules { display: grid; gap: 22px; }
+  .rule { display: flex; gap: 18px; align-items: flex-start; }
+  .rule .ic { flex: none; width: 54px; height: 54px; border-radius: 14px; background: var(--blue-soft); display: grid; place-items: center; font-size: 28px; }
+  .rule h3 { font-size: 26px; font-weight: 800; }
+  .rule p { font-size: 20px; color: var(--muted); line-height: 1.35; }
+
+  /* 5 · scope */
+  .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .phase { border-radius: 18px; padding: 28px 26px; border: 2px dashed #9AA3B2; background: #F2F4F7; }
+  .phase.done { border: 2px solid var(--blue); background: var(--blue-soft); }
+  .phase .badge { display: inline-block; font-size: 15px; font-weight: 800; padding: 4px 12px; border-radius: 99px; background: #fff; color: var(--muted); margin-bottom: 14px; }
+  .phase.done .badge { background: var(--blue); color: #fff; }
+  .phase h3 { font-size: 30px; font-weight: 800; margin-bottom: 12px; }
+  .phase ul { padding-left: 22px; }
+  .phase li { font-size: 20px; line-height: 1.5; color: var(--ink); }
+  .next { margin-top: 40px; font-size: 26px; color: var(--muted); }
+  .next b { color: var(--blue); }
+
+  /* speaker notes */
+  .notes {
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 38vh; overflow: auto; z-index: 10;
+    background: rgba(14,22,38,.95); color: #E8ECF4; font-size: 18px; line-height: 1.5; padding: 18px 28px;
+    display: none; border-top: 2px solid var(--blue);
+  }
+  body.show-notes .notes { display: block; }
+  .notes .t { font-weight: 800; color: #9DB5F5; margin-bottom: 6px; }
+  .hint { position: fixed; left: 16px; bottom: 12px; color: #6B7A93; font-size: 13px; z-index: 5; }
+  .slide aside { display: none; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 · Capa -->
+  <section class="slide cover">
+    <img src="../assets/fish.png" alt="Mascote do Phishing Detector: um peixinho azul desenhado à mão">
+    <div>
+      <div class="kicker">Apresentação final</div>
+      <h1>Phishing Detector</h1>
+      <p class="tag">Um peixinho que fica de olho na sua tela e avisa quando algo cheira a golpe.</p>
+      <p class="meta">[Nome da disciplina] · [Integrantes] · Dezembro de 2026</p>
+    </div>
+    <aside>Oi, pessoal. O nosso trabalho se chama Phishing Detector: um peixinho azul que fica de olho na sua tela e avisa quando alguma coisa "cheira a golpe". (≈15 s)</aside>
+  </section>
+
+  <!-- 2 · O problema -->
+  <section class="slide">
+    <div class="kicker">O problema</div>
+    <h2>Phishing: se passar por alguém de confiança para roubar você</h2>
+    <div class="split">
+      <div class="email">
+        <div class="from">De: Itaú &lt;atendimento@pix-liberacao-itau.com&gt;</div>
+        <div class="subj">Seu Pix foi bloqueado</div>
+        Identificamos atividade suspeita na sua conta. Para liberar, confirme seus dados
+        <span class="hl">em até 24 horas</span>:<br>
+        <span class="link mono">pix-liberacao-itau.com/confirmar</span><br>
+        Caso contrário <span class="hl">sua conta será encerrada</span>.
+        <div class="footnote">Exemplo fictício, do nosso dataset de testes.</div>
+      </div>
+      <ul class="bullets">
+        <li><span class="ic">🎭</span><b>Disfarce:</b> banco, Correios, Receita, loja</li>
+        <li><span class="ic">⏰</span><b>Urgência:</b> “regularize agora ou perde a conta”</li>
+        <li><span class="ic">🔗</span><b>Link parecido:</b> tem “itau” no nome, mas <b>não é</b> do Itaú</li>
+        <li><span class="ic">🏃</span><b>Na pressa,</b> ninguém lê o endereço com cuidado</li>
+      </ul>
+    </div>
+    <aside>Phishing é quando alguém se passa por uma empresa de confiança, como um banco, os Correios ou a Receita, para fazer você entregar senha, dados do cartão ou um Pix. No Brasil isso chega todo dia por email, SMS e WhatsApp. A receita é sempre a mesma: urgência e um link que parece oficial, mas não é. pix-liberacao-itau.com tem "itau" no nome, mas não é do Itaú. E na pressa ninguém para pra ler o endereço. (≈40 s)</aside>
+  </section>
+
+  <!-- 3 · O processo -->
+  <section class="slide">
+    <div class="kicker">O processo estudado</div>
+    <h2>O caminho de um golpe</h2>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div class="em">📩</div><h3>Recebe</h3><p>Email, SMS ou WhatsApp com isca</p></div>
+      <div class="step"><div class="n">2</div><div class="em">👆</div><h3>Clica</h3><p>O link abre no navegador</p></div>
+      <div class="step target"><div class="n">3</div><div class="em">🖥️</div><h3>Página falsa</h3><p>Quase idêntica à verdadeira</p></div>
+      <div class="step target"><div class="n">4</div><div class="em">⌨️</div><h3>Digita</h3><p>Senha, cartão, Pix: prejuízo</p></div>
+    </div>
+    <div class="brackets">
+      <div class="b-spam">Filtros de spam tentam aqui… e muita coisa passa</div>
+      <div class="b-us">🐟 Aqui ninguém está ajudando. É onde a gente entra.</div>
+    </div>
+    <aside>O processo que a gente estudou é o caminho de um golpe, do recebimento até o prejuízo. Quatro passos: recebe a mensagem, clica no link, cai numa página falsa quase idêntica e digita os dados. Os filtros de spam tentam agir no passo 1, e muita coisa passa. No passo 3, com a página aberta, ninguém mais está ajudando. É exatamente aí que a gente entra: entre o clique e a digitação. (≈40 s · aponte para o passo 3)</aside>
+  </section>
+
+  <!-- 4 · A proposta -->
+  <section class="slide">
+    <div class="kicker">A nossa proposta</div>
+    <h2>Um app de barra de menu para macOS</h2>
+    <div class="proposal">
+      <div class="screen" aria-label="Ilustração: navegador com o peixinho alertando no canto da tela">
+        <div class="menubar"><img src="../assets/fish.png" alt=""> Seg 9:41</div>
+        <div class="browser">
+          <div class="addr mono">pix-liberacao-itau.com/confirmar</div>
+          <div class="fake"><span style="width:40%"></span><span style="width:85%"></span><span style="width:70%"></span><span style="width:55%"></span></div>
+        </div>
+        <div class="bubble">
+          <img src="../assets/fish.png" alt="">
+          <b>It's bait! Don't bite!</b>
+          Este site usa o nome “Itaú”, mas não é do Itaú.
+        </div>
+      </div>
+      <div class="rules">
+        <div class="rule"><div class="ic">🔒</div><div><h3>Tudo no computador</h3><p>Nada da sua tela sai da máquina. Sem nuvem, sem telemetria.</p></div></div>
+        <div class="rule"><div class="ic">🆓</div><div><h3>Custo zero</h3><p>Sem serviços nem dependências pagas.</p></div></div>
+        <div class="rule"><div class="ic">🪶</div><div><h3>Leve</h3><p>Quase 0% de CPU parado. O pesado só roda quando precisa.</p></div></div>
+        <div class="rule"><div class="ic">💬</div><div><h3>Explica o porquê</h3><p>Em linguagem simples, sem jargão.</p></div></div>
+      </div>
+    </div>
+    <aside>A nossa solução é um app nativo pra macOS, feito em Swift, que fica na barra de menu. Ele observa o endereço da aba ativa no Safari e no Chrome. Se o site parece falso, o peixinho aparece no canto da tela e explica o porquê, em linguagem simples. Três regras: tudo roda no próprio computador, custo zero, e leve, quase 0% de CPU parado. (≈40 s)</aside>
+  </section>
+
+  <!-- 5 · Escopo -->
+  <section class="slide">
+    <div class="kicker">Escopo</div>
+    <h2>Três fases</h2>
+    <div class="phases">
+      <div class="phase done">
+        <span class="badge">✓ Pronta</span>
+        <h3>1 · MVP</h3>
+        <ul><li>Lê a URL do Safari e do Chrome</li><li>Heurísticas de URL</li><li>Peixinho de alerta</li><li>Sites confiáveis e histórico</li></ul>
+      </div>
+      <div class="phase">
+        <span class="badge">Próxima</span>
+        <h3>2 · Blocklists</h3>
+        <ul><li>Listas de phishing conhecido (OpenPhish, PhishTank)</li><li>Atualização em segundo plano</li><li>Busca local em &lt; 1 ms</li></ul>
+      </div>
+      <div class="phase">
+        <span class="badge">Depois</span>
+        <h3>3 · Além do navegador</h3>
+        <ul><li>Texto de emails</li><li>OCR da tela</li><li>IA local para casos em dúvida</li></ul>
+      </div>
+    </div>
+    <p class="next">A seguir: <b>como funciona por dentro</b> →</p>
+    <aside>Dividimos em três fases. A fase 1, o MVP, já está pronta: detecta sites falsos no navegador. A fase 2 adiciona listas de sites de phishing conhecidos. A fase 3 vai além do navegador: emails, OCR da tela e um modelo de IA local para os casos em dúvida. Agora vou mostrar como isso funciona por dentro. (≈25 s · transição para a parte ii)</aside>
+  </section>
+
+</div>
+
+<div class="notes" id="notes"><div class="t" id="notes-t"></div><div id="notes-b"></div></div>
+<div class="hint">← → navegar · N falas · F tela cheia</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+  slides.forEach((s, k) => {
+    const n = document.createElement('div');
+    n.className = 'num'; n.textContent = `${k + 1} / ${slides.length}`;
+    s.appendChild(n);
+  });
+
+  function fit() {
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    slides.forEach(s => s.style.transform = `scale(${scale})`);
+  }
+  function show(k) {
+    i = Math.max(0, Math.min(slides.length - 1, k));
+    slides.forEach((s, j) => s.classList.toggle('active', j === i));
+    history.replaceState(null, '', '#' + (i + 1));
+    const aside = slides[i].querySelector('aside');
+    document.getElementById('notes-t').textContent = `Slide ${i + 1}`;
+    document.getElementById('notes-b').textContent = aside ? aside.textContent : '';
+  }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'n') document.body.classList.toggle('show-notes');
+    else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  document.getElementById('deck').addEventListener('click', e => show(i + (e.clientX > innerWidth / 2 ? 1 : -1)));
+  addEventListener('resize', fit);
+  fit(); show(i);
+</script>
+</body>
+</html>

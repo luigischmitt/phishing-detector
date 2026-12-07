@@ -12,6 +12,15 @@ public enum Signal: String, CaseIterable, Sendable {
     case typosquatting
     case linkShortener
     case riskyTLD
+    // Email text (see `EmailEngine`).
+    case linkTextMismatch
+    case brandMismatch
+    case credentialRequest
+    case dataRequest
+    case prize
+    case accountThreat
+    case urgency
+    case paymentRequest
 
     /// Weights are combined as independent chances ("noisy-or"), so signals reinforce each other
     /// but never add up past 1: `score = 1 - Π(1 - weight)`.
@@ -31,6 +40,14 @@ public enum Signal: String, CaseIterable, Sendable {
         case .unusualPort: 0.15
         case .riskyTLD: 0.15
         case .noTLS: 0.10
+        case .linkTextMismatch: 0.70 // shows `itau.com.br`, points to `verifica.ru`
+        case .brandMismatch: 0.55 // says it's the Correios, links to `correios-taxa.com`
+        case .credentialRequest: 0.45 // "confirme sua senha", "informe os dados do cartão"
+        case .dataRequest: 0.30 // "confirme seus dados", "clique aqui"
+        case .prize: 0.35 // "você foi sorteado"
+        case .accountThreat: 0.30 // "sua conta será bloqueada"
+        case .urgency: 0.25 // "em até 24 horas", "imediatamente"
+        case .paymentRequest: 0.25 // "pague a taxa"
         }
     }
 }

@@ -135,7 +135,8 @@ public struct HeuristicEngine: Sendable {
 
     // MARK: - Helpers
 
-    private static func assessment(from reasons: [Reason], registrableDomain: String? = nil) -> RiskAssessment {
+    /// Combines reasons with noisy-or. Shared with `EmailEngine`.
+    static func assessment(from reasons: [Reason], registrableDomain: String? = nil) -> RiskAssessment {
         let sorted = reasons.sorted { $0.signal.weight > $1.signal.weight }
         let miss = sorted.reduce(1.0) { $0 * (1 - $1.signal.weight) }
         return RiskAssessment(score: (1 - miss).rounded(toPlaces: 3), reasons: sorted, registrableDomain: registrableDomain)
