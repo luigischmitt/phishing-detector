@@ -21,3 +21,21 @@ The index is built lazily on first use and rebuilt after each feed update that b
 ## Manual verification pending
 
 - Real RAM of the app with the real feeds loaded (Instruments → Allocations), to replace the estimate.
+
+# Blocklist in the risk score (issue #18)
+
+A URL on a list gets the `blocklisted` signal (weight 0.95, so phishing on its own), followed by the heuristics'
+reasons. The allowlist is still checked first. Email links go through the same check.
+
+Measured by `DatasetTests.blocklistGainOverHeuristics` on `datasets/`. Checking the dataset against a list made
+from itself would score 100% by construction, so it simulates a feed downloaded earlier: every other OpenPhish
+URL (and its host) goes into the index, and the other half is measured.
+
+| | Heuristics only | Heuristics + blocklist |
+|---|---|---|
+| Phishing URLs already on the list (150) | 5 | **150** |
+| Phishing URLs the list never saw (150) | 3 | **13** (same domain as a listed one) |
+| Legitimate sites flagged (366) | 0 | **0** |
+
+Heuristics catch the obvious fakes (brand lookalikes, deceptive subdomains); most real phishing in the feed has
+none of that and is only caught once someone has reported it. The two layers complement each other.

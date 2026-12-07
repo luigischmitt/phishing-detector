@@ -90,6 +90,8 @@ public struct EmailAssessment: Equatable, Sendable {
 public struct EmailEngine: Sendable {
     public var thresholds: RiskThresholds
     private let urls: HeuristicEngine
+    /// Links on a public phishing list count as phishing, like pages do.
+    public var blocklist: BlocklistIndex?
 
     /// From here up to `thresholds.phishing` the heuristics aren't sure.
     public static let unsureFrom = 0.3
@@ -97,9 +99,10 @@ public struct EmailEngine: Sendable {
     /// suspicious at worst, and then the model decides.
     public static let textOnlyCap = 0.6
 
-    public init(thresholds: RiskThresholds = .default, urls: HeuristicEngine = .default) {
+    public init(thresholds: RiskThresholds = .default, urls: HeuristicEngine = .default, blocklist: BlocklistIndex? = nil) {
         self.thresholds = thresholds
         self.urls = urls
+        self.blocklist = blocklist
     }
 
     public static let `default` = EmailEngine()
@@ -108,7 +111,7 @@ public struct EmailEngine: Sendable {
         var reasons: [Reason] = []
 
         // Links: the riskiest one tells the story.
-        let assessed = email.links.map { (link: $0, risk: urls.assess(url: $0.url)) }
+        let assessed = email.links.map { (link: $0, risk: urls.assess(url: $0.url, blocklist: blocklist)) }
         let worst = assessed.max { $0.risk.score < $1.risk.score }
         if let worst { reasons += worst.risk.reasons }
 

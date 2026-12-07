@@ -72,7 +72,8 @@ final class AppState {
     /// Layers 3 and 5 for text: heuristics settle clear cases at once; gray ones go to the
     /// on-device model, when there is one. Without it, words alone never wake the fish.
     private func judgeText(_ message: EmailMessage, client: EmailClient) {
-        let result = EmailEngine.default.assess(message)
+        // Links on a public phishing list count as evidence, like pages do.
+        let result = EmailEngine(blocklist: feeds.currentIndex()).assess(message)
         #if DEBUG
         print("[risk]    \(result.risk.verdict()) score=\(result.risk.score) textOnly=\(result.isTextOnly) unsure=\(result.needsSecondOpinion) \(result.risk.reasons.map(\.message))")
         #endif
@@ -107,7 +108,8 @@ final class AppState {
             #endif
             return
         }
-        let risk = assess(url: event.url)
+        // The allowlist above already won; the blocklist joins the heuristics here.
+        let risk = HeuristicEngine.default.assess(url: event.url, blocklist: feeds.currentIndex())
         #if DEBUG
         print("[risk]    \(risk.verdict()) score=\(risk.score) \(risk.reasons.map(\.message))")
         #endif
