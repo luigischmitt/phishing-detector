@@ -116,6 +116,10 @@ While Mail.app is in front, or Safari/Chrome shows Gmail (window title ending in
 
 For windows that expose almost no text through Accessibility (a PDF or image in Preview, some apps), `App/Monitoring/OCR` captures only the front window with ScreenCaptureKit and reads it with Vision (`.accurate`, pt-BR and en-US, no language correction). It runs only with Screen Recording granted (optional, offered in the permissions window and never requested on its own), never on browsers, Mail, password managers or System Settings, and only when a 16×16 thumbnail shows the window changed. The text goes through `EmailEngine`. Timings are in `docs/ocr-metrics.md`.
 
+### On-device model (layer 5)
+
+When the email or OCR heuristics land in the gray zone, `App/Judge` asks Apple Intelligence's on-device model (`SystemLanguageModel`, never Private Cloud Compute) for a typed verdict with a one-sentence reason, which the fish shows first. Only a short excerpt is sent (sender, subject, first lines, links), one request at a time, with an 8 s timeout. Without Apple Intelligence the app keeps working on layers 1–4. Evaluation steps and results: `docs/foundation-models-metrics.md`.
+
 ### History and trusted sites
 
 Alerts and trusted sites are kept with SwiftData in `~/Library/Application Support/PhishingDetector/History.store`. Only the host is stored, never the full URL, and private Chrome tabs are never recorded. The last 500 alerts show in the menu's "History…" window, with what you did about each one; the "Trusted sites" tab lets you remove a site from the allowlist. In debug builds, `-show-history` opens the window at launch.

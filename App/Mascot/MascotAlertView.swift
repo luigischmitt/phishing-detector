@@ -83,8 +83,11 @@ struct MascotAlertView: View {
                 Button("Got it", action: onGotIt)
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
-                Button("This is safe", action: onSafe)
-                    .buttonStyle(.bordered)
+                // Without a site there's nothing to remember, so the button would be a lie.
+                if model.alert.canTrust {
+                    Button("This is safe", action: onSafe)
+                        .buttonStyle(.bordered)
+                }
             }
             .controlSize(.regular)
             .padding(.top, 2)
