@@ -163,7 +163,7 @@
     "Sleeping: permissions needed" : {
       "extractionState" : "manual"
     },
-    "So I can read PDFs and images too. macOS asks again now and then; that's normal." : {
+    "So I can read PDFs and images too." : {
       "extractionState" : "manual"
     },
     "So I can read the active tab's address." : {
