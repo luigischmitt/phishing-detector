@@ -1,8 +1,8 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "•" : {
-
+    "%@ · %@" : {
+      "extractionState" : "manual"
     },
     "1 hour" : {
       "extractionState" : "manual"
@@ -16,10 +16,16 @@
     "Active" : {
       "extractionState" : "manual"
     },
+    "Alerts" : {
+      "extractionState" : "manual"
+    },
     "All set. I've got you!" : {
       "extractionState" : "manual"
     },
     "Allow" : {
+      "extractionState" : "manual"
+    },
+    "Clear history" : {
       "extractionState" : "manual"
     },
     "Denied. Turn it on in System Settings." : {
@@ -35,6 +41,9 @@
       "extractionState" : "manual"
     },
     "History" : {
+      "extractionState" : "manual"
+    },
+    "History…" : {
       "extractionState" : "manual"
     },
     "Hmm, smells fishy" : {
@@ -55,7 +64,22 @@
     "Let me watch your back" : {
       "extractionState" : "manual"
     },
+    "Marked as safe" : {
+      "extractionState" : "manual"
+    },
+    "No alerts yet. The sea is calm." : {
+      "extractionState" : "manual"
+    },
+    "No answer" : {
+      "extractionState" : "manual"
+    },
+    "No trusted sites. Tap “This is safe” on an alert to add one." : {
+      "extractionState" : "manual"
+    },
     "One browser is enough." : {
+      "extractionState" : "manual"
+    },
+    "Only the site's address is kept, never the full link." : {
       "extractionState" : "manual"
     },
     "Open & allow" : {
@@ -88,7 +112,13 @@
     "Quit" : {
       "extractionState" : "manual"
     },
+    "Remove" : {
+      "extractionState" : "manual"
+    },
     "Resume" : {
+      "extractionState" : "manual"
+    },
+    "Show" : {
       "extractionState" : "manual"
     },
     "Sleeping: permissions needed" : {
@@ -103,15 +133,28 @@
     "Suspicious" : {
       "extractionState" : "manual"
     },
+    "Swam away" : {
+      "extractionState" : "manual"
+    },
     "Test alert" : {
       "extractionState" : "manual"
     },
     "This is safe" : {
       "extractionState" : "manual"
     },
+    "Trust site" : {
+      "extractionState" : "manual"
+    },
+    "Trusted %@" : {
+      "extractionState" : "manual"
+    },
+    "Trusted sites" : {
+      "extractionState" : "manual"
+    },
     "Until the app restarts" : {
       "extractionState" : "manual"
-    }
+    },
+    "•" : {}
   },
   "version" : "1.0"
 }

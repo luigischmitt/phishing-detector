@@ -102,13 +102,17 @@ While the fish is awake and Safari or Chrome is in front, `App/Monitoring` emits
 
 ### The fish
 
-When a page is judged suspicious or phishing, `App/Mascot` swims the fish in from the top-right corner of the screen you're working on, with a bubble that explains why. It never takes focus, shows over full-screen apps and on every Space, stays 15 s (paused while the mouse is over it) and doesn't repeat for the same URL in a session. "This is safe" silences the site for the session; persistence comes later. Try it from the menu ("Test alert") or, in debug builds, by launching with `-test-alert`.
+When a page is judged suspicious or phishing, `App/Mascot` swims the fish in from the top-right corner of the screen you're working on, with a bubble that explains why. It never takes focus, shows over full-screen apps and on every Space, stays 15 s (paused while the mouse is over it) and doesn't repeat for the same URL in a session. "This is safe" trusts the whole site (its registrable domain) for good: trusted sites are skipped before the heuristics even run. Try it from the menu ("Test alert") or, in debug builds, by launching with `-test-alert`.
+
+### History and trusted sites
+
+Alerts and trusted sites are kept with SwiftData in `~/Library/Application Support/PhishingDetector/History.store`. Only the host is stored, never the full URL, and private Chrome tabs are never recorded. The last 500 alerts show in the menu's "History…" window, with what you did about each one; the "Trusted sites" tab lets you remove a site from the allowlist. In debug builds, `-show-history` opens the window at launch.
 
 ### Layout
 
 | Path | What |
 |---|---|
-| `App/` | The SwiftUI app target: menu bar entry point, app state, `Permissions/` and `Onboarding/`. `Monitoring/`, `Mascot/` and `Storage/` hold the modules that later issues fill in |
+| `App/` | The SwiftUI app target: menu bar entry point, app state, `Permissions/` and `Onboarding/`. `Monitoring/` (browser URL monitor), `Mascot/` (the fish), `Storage/` (SwiftData allowlist and history) and `History/` (its window) |
 | `Packages/Detection/` | Local Swift package with the detection logic. Pure Swift, no AppKit, so it builds and tests fast |
 | `project.yml` | XcodeGen definition: Info.plist keys, entitlements (sandbox off, Apple Events on) and Hardened Runtime. Edit this instead of the generated `.xcodeproj`; entitlements are generated from it |
 | `datasets/` | Labeled URLs and emails for testing |
