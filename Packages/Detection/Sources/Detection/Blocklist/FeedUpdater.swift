@@ -48,7 +48,7 @@ public actor FeedUpdater {
 
     private let folder: URL
     private let http: any HTTPFetching
-    private let feeds: [Feed]
+    public let feeds: [Feed]
     private let now: @Sendable () -> Date
     private var states: [String: FeedState]
 

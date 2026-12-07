@@ -35,5 +35,21 @@ struct FeedSchedulerTests {
         #expect(!scheduler.isUpdating)
         // Only the feeds' own hosts are contacted.
         #expect(Set(http.hosts) == Set(Feed.all.compactMap { $0.url.host() }))
+        // An update with new content rebuilds the index.
+        let index = try? #require(scheduler.index)
+        #expect(index?.lookup(URL(string: "https://www.b.invalid/")!) != nil)
+        #expect(index?.lookup(URL(string: "https://a.invalid/x")!)?.matchedOn == .url)
+    }
+
+    @Test func indexIsBuiltLazilyFromLocalCopies() async {
+        let folder = URL.temporaryDirectory.appending(path: "sched-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let updater = FeedUpdater(folder: folder, http: FixtureHTTP())
+        _ = await updater.updateAll()
+
+        let scheduler = FeedScheduler(updater: updater)
+        #expect(scheduler.currentIndex() == nil) // not built yet: answer now, build in the background
+        await scheduler.reloadIndex()
+        #expect(scheduler.currentIndex()?.isEmpty == false)
     }
 }
