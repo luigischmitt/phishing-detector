@@ -1,0 +1,43 @@
+.bubbles {
+  position: absolute;
+  top: 40px;
+  width: 140px;
+  height: 190px;
+  pointer-events: none;
+  opacity: 0.16;
+}
+
+.bubbles span {
+  position: absolute;
+  border-radius: 50%;
+  border: 3px solid var(--blue);
+}
+
+.bubbles.left {
+  left: 8%;
+}
+
+.bubbles.right {
+  right: 8%;
+}
+
+.seaweed {
+  position: absolute;
+  bottom: 0;
+  width: 120px;
+  height: 240px;
+  pointer-events: none;
+  opacity: 0.14;
+  fill: none;
+  stroke: var(--blue);
+  stroke-linecap: round;
+}
+
+.seaweed.left {
+  left: 4%;
+}
+
+.seaweed.right {
+  right: 4%;
+  transform: scaleX(-1);
+}
