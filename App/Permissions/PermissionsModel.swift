@@ -49,7 +49,11 @@ final class PermissionsModel {
             browsers[browser] = state
         }
         knownGranted = granted
-        let new = PermissionSnapshot(accessibilityGranted: PermissionChecker.isAccessibilityGranted(), browsers: browsers)
+        let new = PermissionSnapshot(
+            accessibilityGranted: PermissionChecker.isAccessibilityGranted(),
+            browsers: browsers,
+            screenRecordingGranted: PermissionChecker.isScreenRecordingGranted()
+        )
         if new != snapshot {
             snapshot = new
             onChange?()
@@ -73,6 +77,13 @@ final class PermissionsModel {
         }
         let result = await Task.detached { PermissionChecker.automation(for: browser, ask: true) }.value
         if result == .denied { PermissionChecker.openAutomationSettings() }
+        refresh()
+    }
+
+    /// The first time this shows the system dialog; later, macOS only lets the user flip it in Settings.
+    func requestScreenRecording() {
+        PermissionChecker.requestScreenRecording()
+        PermissionChecker.openScreenRecordingSettings()
         refresh()
     }
 
