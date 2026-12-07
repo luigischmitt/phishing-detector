@@ -32,6 +32,16 @@ struct AXElementNode: TextTreeNode {
         return AXElementNode(element: value as! AXUIElement) // checked by the type ID above
     }
 
+    /// Chrome (and other Chromium browsers) keep web pages out of the accessibility tree
+    /// until an assistive app asks, so Gmail would read as just tabs and toolbar. Setting
+    /// `AXManualAccessibility` turns the page tree on, like VoiceOver does. Safari ignores it.
+    @discardableResult
+    static func enableWebAccessibility(pid: pid_t) -> Bool {
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 0.5)
+        return AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue) == .success
+    }
+
     private func attribute(_ name: String) -> CFTypeRef? {
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else { return nil }
