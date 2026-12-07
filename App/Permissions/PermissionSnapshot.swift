@@ -34,6 +34,8 @@ enum BrowserAutomation: Equatable, Sendable {
 struct PermissionSnapshot: Equatable, Sendable {
     var accessibilityGranted: Bool
     var browsers: [Browser: BrowserAutomation]
+    /// Optional: only the OCR fallback needs it, so it never affects `isReady`.
+    var screenRecordingGranted = false
 
     static let unknown = PermissionSnapshot(accessibilityGranted: false, browsers: [:])
 

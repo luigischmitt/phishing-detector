@@ -5,11 +5,14 @@ import Foundation
 enum EmailClient: String, Sendable {
     case mail
     case gmail
+    /// Read by OCR from some other window (a PDF, an image).
+    case screen
 
     var displayName: String {
         switch self {
         case .mail: "Mail"
         case .gmail: "Gmail"
+        case .screen: "Screen"
         }
     }
 
