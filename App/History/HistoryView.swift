@@ -111,7 +111,7 @@ private struct AlertRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
-            if !isAllowed {
+            if !isAllowed, !record.site.isEmpty {
                 Button("Trust site", action: onTrust).controlSize(.small)
             }
         }
