@@ -13,6 +13,21 @@ enum PermissionChecker {
         AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
     }
 
+    /// Never prompts.
+    static func isScreenRecordingGranted() -> Bool {
+        CGPreflightScreenCaptureAccess()
+    }
+
+    /// Shows the system dialog once; after a denial macOS only offers System Settings.
+    /// Only ever called from the onboarding button.
+    static func requestScreenRecording() {
+        _ = CGRequestScreenCaptureAccess()
+    }
+
+    static func openScreenRecordingSettings() {
+        open("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+    }
+
     static func isInstalled(_ browser: Browser) -> Bool {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: browser.bundleID) != nil
     }

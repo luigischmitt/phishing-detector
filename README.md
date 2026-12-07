@@ -112,6 +112,10 @@ When a page is judged suspicious or phishing, `App/Mascot` swims the fish in fro
 
 While Mail.app is in front, or Safari/Chrome shows Gmail (window title ending in " - Gmail"), `App/Monitoring/Email` reads the open email through Accessibility: static text and links (with their visible text), skipping toolbars, buttons and Mail's mailbox and message lists. It reacts to window and content changes (debounced 700 ms), stops at 5,000 nodes or 20,000 characters, and skips re-reading when the text didn't change. The text goes to `EmailEngine`; the fish only shows up when a link, the sender or a link's text is to blame, since an inbox list full of subjects could otherwise trip it. Text-only cases wait for the on-device model (#23). `demo/fake-gmail-pix.html` is a fictional email whose tab title mimics Gmail, for demos without a real inbox.
 
+### OCR fallback
+
+For windows that expose almost no text through Accessibility (a PDF or image in Preview, some apps), `App/Monitoring/OCR` captures only the front window with ScreenCaptureKit and reads it with Vision (`.accurate`, pt-BR and en-US, no language correction). It runs only with Screen Recording granted (optional, offered in the permissions window and never requested on its own), never on browsers, Mail, password managers or System Settings, and only when a 16×16 thumbnail shows the window changed. The text goes through `EmailEngine`. Timings are in `docs/ocr-metrics.md`.
+
 ### History and trusted sites
 
 Alerts and trusted sites are kept with SwiftData in `~/Library/Application Support/PhishingDetector/History.store`. Only the host is stored, never the full URL, and private Chrome tabs are never recorded. The last 500 alerts show in the menu's "History…" window, with what you did about each one; the "Trusted sites" tab lets you remove a site from the allowlist. In debug builds, `-show-history` opens the window at launch.
