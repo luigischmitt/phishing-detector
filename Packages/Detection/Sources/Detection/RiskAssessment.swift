@@ -12,6 +12,8 @@ public enum Signal: String, CaseIterable, Sendable {
     case typosquatting
     case linkShortener
     case riskyTLD
+    /// Listed in a public phishing feed (see `BlocklistIndex`).
+    case blocklisted
     // Email text (see `EmailEngine`).
     case linkTextMismatch
     case brandMismatch
@@ -28,6 +30,7 @@ public enum Signal: String, CaseIterable, Sendable {
     /// Weak signals sit well under the alert threshold: they matter only together with others.
     var weight: Double {
         switch self {
+        case .blocklisted: 0.95 // someone already reported it as phishing
         case .lookalikeBrand: 0.80 // `аpple.com` with a Cyrillic "а", `paypa1.com`
         case .deceptiveSubdomain: 0.80 // `itau.com.br.verifica.ru`
         case .brandImpersonation: 0.75 // `nubank-cliente.com`, `mercadolivre.cm.br`

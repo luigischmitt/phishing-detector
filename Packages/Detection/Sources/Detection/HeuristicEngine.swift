@@ -10,6 +10,16 @@ public struct HeuristicEngine: Sendable {
         self.suffixes = suffixes
     }
 
+    /// Heuristics plus the local blocklist. A listed URL is high risk on its own; the
+    /// heuristics' reasons still follow, so the fish can say both "it's on a list" and why
+    /// it looks fake.
+    public func assess(url: URL, blocklist: BlocklistIndex?) -> RiskAssessment {
+        let heuristics = assess(url: url)
+        guard let match = blocklist?.lookup(url) else { return heuristics }
+        let listed = Reason(signal: .blocklisted, message: "This address is on a public phishing list (\(match.feedName)).")
+        return Self.assessment(from: [listed] + heuristics.reasons, registrableDomain: heuristics.registrableDomain ?? siteKey(for: url))
+    }
+
     public func assess(url: URL) -> RiskAssessment {
         var reasons: [Reason] = []
         func flag(_ signal: Signal, _ message: String) {

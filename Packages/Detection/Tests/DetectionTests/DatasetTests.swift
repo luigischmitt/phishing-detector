@@ -73,6 +73,48 @@ struct DatasetTests {
         #expect(falsePositive == 0)
     }
 
+    /// Issue #18: what the blocklist adds over heuristics alone.
+    ///
+    /// Checking the dataset against a list built from the same dataset would be circular
+    /// (100% by construction), so this simulates a feed downloaded earlier: every other
+    /// OpenPhish URL goes into the index, and the other half (URLs the list never saw,
+    /// some on the same domains) is what's measured. All local, nothing fetched.
+    @Test(.enabled(if: hasPhishingFile)) func blocklistGainOverHeuristics() throws {
+        let phishing = try Self.load("phishing_openphish.jsonl")
+        let legit = try Self.load("legit_tranco.jsonl") + Self.load("legit_br.jsonl")
+        let known = phishing.enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element)
+        let unseen = phishing.enumerated().filter { !$0.offset.isMultiple(of: 2) }.map(\.element)
+
+        // The feed lists URLs; the domain list holds their hosts, as Phishing.Database would.
+        var index = BlocklistIndex()
+        index.add(FeedEntries(urls: known.map(\.input)), from: "OpenPhish")
+        index.add(FeedEntries(domains: known.compactMap { URL(string: $0.input)?.host()?.lowercased() }), from: "Phishing.Database")
+
+        func caught(_ rows: [Row], blocklist: BlocklistIndex?) -> Int {
+            rows.filter { row in
+                guard let url = URL(string: row.input) else { return false }
+                return engine.assess(url: url, blocklist: blocklist).verdict().shouldAlert
+            }.count
+        }
+        let heuristicsOnly = caught(unseen, blocklist: nil)
+        let withList = caught(unseen, blocklist: index)
+        let knownWithList = caught(known, blocklist: index)
+        let knownHeuristicsOnly = caught(known, blocklist: nil)
+        let falsePositives = caught(legit, blocklist: index)
+
+        print("""
+
+        ── Blocklist gain (issue #18) ──
+        unseen phishing (\(unseen.count)): heuristics \(heuristicsOnly)  →  heuristics + list \(withList)
+        phishing already on the list (\(known.count)): heuristics \(knownHeuristicsOnly)  →  heuristics + list \(knownWithList)
+        legit (\(legit.count)) flagged with the list: \(falsePositives)
+        ────────────────────────────────
+        """)
+        #expect(knownWithList == known.count)
+        #expect(withList >= heuristicsOnly)
+        #expect(falsePositives == 0)
+    }
+
     @Test func emailsFileHasBothLabels() throws {
         let emails = try Self.load("emails.jsonl")
         #expect(emails.filter { $0.label == "phishing" }.count == 10)

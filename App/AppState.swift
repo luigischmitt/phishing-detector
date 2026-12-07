@@ -51,7 +51,7 @@ final class AppState {
     /// Words alone don't wake the fish here (the screen may be an inbox list): those
     /// cases wait for the on-device model.
     private func handle(_ event: EmailEvent) {
-        let result = EmailEngine.default.assess(event.message)
+        let result = EmailEngine(blocklist: feeds.currentIndex()).assess(event.message)
         #if DEBUG
         print("[email]   \(event.client.displayName): \(event.message.body.count) chars, \(event.message.links.count) links, read in \(event.readTime)")
         print("[risk]    \(result.risk.verdict()) score=\(result.risk.score) textOnly=\(result.isTextOnly) unsure=\(result.needsSecondOpinion) \(result.risk.reasons.map(\.message))")
@@ -74,7 +74,8 @@ final class AppState {
             #endif
             return
         }
-        let risk = assess(url: event.url)
+        // The allowlist above already won; the blocklist joins the heuristics here.
+        let risk = HeuristicEngine.default.assess(url: event.url, blocklist: feeds.currentIndex())
         #if DEBUG
         print("[risk]    \(risk.verdict()) score=\(risk.score) \(risk.reasons.map(\.message))")
         #endif

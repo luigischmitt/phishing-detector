@@ -114,7 +114,7 @@ While Mail.app is in front, or Safari/Chrome shows Gmail (window title ending in
 
 ### Phishing lists
 
-`FeedUpdater` (in `Packages/Detection`) keeps local copies of public phishing lists in `~/Library/Application Support/PhishingDetector/Blocklists`: the OpenPhish community feed, URLhaus (online URLs) and Phishing.Database (active domains). PhishTank needs an account and a key, so it's not included. The app checks shortly after launch and then about every 6 hours (`NSBackgroundActivityScheduler`), sending ETag / If-Modified-Since so an unchanged list isn't downloaded again. A failed download keeps the last good copy. Only the lists are downloaded: the sites you visit are never sent anywhere. The menu shows when the lists were last updated.
+`FeedUpdater` (in `Packages/Detection`) keeps local copies of public phishing lists in `~/Library/Application Support/PhishingDetector/Blocklists`: the OpenPhish community feed, URLhaus (online URLs) and Phishing.Database (active domains). PhishTank needs an account and a key, so it's not included. The app checks shortly after launch and then about every 6 hours (`NSBackgroundActivityScheduler`), sending ETag / If-Modified-Since so an unchanged list isn't downloaded again. A failed download keeps the last good copy. Only the lists are downloaded: the sites you visit are never sent anywhere. The menu shows when the lists were last updated. The lists are loaded into an in-memory index (`BlocklistIndex`, ~12 µs per lookup) and checked together with the heuristics: a page or email link on a list is phishing, and the fish says which list (for example "This address is on a public phishing list (OpenPhish)."). Sites you marked as safe are still skipped first.
 
 ### History and trusted sites
 
