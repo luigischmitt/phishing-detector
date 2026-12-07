@@ -15,7 +15,8 @@ struct MascotAlert: Equatable {
     let host: String
     /// The part of `host` that is the site's own domain, to highlight it.
     let registrableDomain: String?
-    /// What "This is safe" remembers: the site, not the single page.
+    /// What "This is safe" remembers: the site, not the single page. Empty when there's no
+    /// site to trust (an email flagged by the model for its words alone).
     let site: String
     let score: Double
     let verdict: Verdict
@@ -37,19 +38,27 @@ struct MascotAlert: Equatable {
         self.reasons = assessment.reasons.prefix(Self.maxReasons).map(\.message)
     }
 
-    /// `nil` when the email doesn't call for an alert, or there's nothing to point at.
-    init?(email: EmailAssessment, client: EmailClient, fingerprint: String, thresholds: RiskThresholds = .default) {
-        let verdict = email.risk.verdict(using: thresholds)
-        guard verdict.shouldAlert, let site = email.suspectDomain else { return nil }
+    /// `nil` when the decision doesn't call for an alert.
+    init?(email: EmailAssessment, decision: SecondOpinion.Decision, client: EmailClient, fingerprint: String) {
+        guard decision.verdict.shouldAlert else { return nil }
+        let site = email.suspectDomain
         self.source = .email(client)
         self.dedupeKey = "email:\(fingerprint)"
-        self.host = email.worstLink?.host(percentEncoded: false) ?? site
+        self.host = email.worstLink?.host(percentEncoded: false) ?? site ?? client.displayName
         self.registrableDomain = site
-        self.site = site
+        self.site = site ?? ""
         self.score = email.risk.score
-        self.verdict = verdict
-        self.reasons = email.risk.reasons.prefix(Self.maxReasons).map(\.message)
+        self.verdict = decision.verdict
+        self.reasons = decision.reasons.prefix(Self.maxReasons).map { $0 }
     }
+
+    /// Heuristics alone; for callers that don't consult the model.
+    init?(email: EmailAssessment, client: EmailClient, fingerprint: String, thresholds: RiskThresholds = .default) {
+        self.init(email: email, decision: SecondOpinion.decide(email, model: nil, thresholds: thresholds), client: client, fingerprint: fingerprint)
+    }
+
+    /// Whether "This is safe" has a site to remember.
+    var canTrust: Bool { !site.isEmpty }
 
     var title: String {
         verdict == .phishing ? String(localized: "It's bait! Don't bite!") : String(localized: "Hmm, smells fishy")

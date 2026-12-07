@@ -32,6 +32,8 @@ struct OnboardingView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
 
+            screenRecordingRow
+
             Button(snapshot.isReady ? "Done" : "Later") { onClose() }
                 .keyboardShortcut(.defaultAction)
         }
@@ -48,6 +50,17 @@ struct OnboardingView: View {
             granted: snapshot.accessibilityGranted
         ) {
             Button("Open Settings") { permissions.requestAccessibility() }
+        }
+    }
+
+    /// Optional, so it sits below the required ones and never blocks "Done".
+    private var screenRecordingRow: some View {
+        PermissionRow(
+            title: String(localized: "Screen Recording (optional)"),
+            detail: "So I can read PDFs and images too. macOS asks again now and then; that's normal.",
+            granted: snapshot.screenRecordingGranted
+        ) {
+            Button("Turn on") { permissions.requestScreenRecording() }
         }
     }
 

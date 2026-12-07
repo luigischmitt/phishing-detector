@@ -4,7 +4,9 @@ Native macOS menu bar app (Swift/SwiftUI, macOS 26 on Apple Silicon) that watche
 
 ## Hard constraints
 
-- **On-device only.** Screen content never leaves the computer: no network calls with user data, no telemetry, no cloud APIs.
+- **On-device only.** Screen content never leaves the computer: no telemetry, no cloud APIs for analysis, and no network calls with user data. Two exceptions, neither carrying screen content:
+  - Downloading public phishing feeds (only the lists come in; nothing about the user goes out).
+  - Google Safe Browsing, **opt-in** and off by default, with the user's own API key. It may only send 4-byte hash prefixes (never URLs), and only after a local prefix match. Keep it that way and keep explaining it in the UI.
 - **Zero cost.** No paid services or dependencies.
 - **Lightweight.** Near 0% CPU when idle. Cheap checks run on every event; expensive ones (OCR, Foundation Models) only when earlier layers are unsure.
 - **Privacy in logs.** Never log full URLs, window text or email content outside debug builds.
