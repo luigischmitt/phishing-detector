@@ -20,6 +20,7 @@ final class AppState {
     let urlMonitor = BrowserURLMonitor()
     let emailMonitor = EmailMonitor()
     let ocrMonitor = OCRMonitor()
+    let judge = JudgeQueue()
     let mascot = MascotController()
     let history = HistoryStore()
     private(set) var status: MonitoringStatus = .active
@@ -50,35 +51,46 @@ final class AppState {
         }
     }
 
-    /// Text read by OCR goes through the same email heuristics (links, sender, scam words).
-    /// Like the email reader, words alone don't wake the fish.
+    /// Text read by OCR goes through the same pipeline as emails.
     private func handle(_ event: OCREvent) {
-        let result = EmailEngine.default.assess(event.message)
         #if DEBUG
         print("[ocr]     \(event.appName): \(event.lines) lines, capture \(event.captureTime), OCR \(event.ocrTime)")
-        print("[risk]    \(result.risk.verdict()) score=\(result.risk.score) textOnly=\(result.isTextOnly) \(result.risk.reasons.map(\.message))")
         #endif
-        guard !result.isTextOnly else { return }
-        if let site = result.suspectDomain, history.isAllowed(site) { return }
-        let fingerprint = String(event.message.body.prefix(400).hashValue, radix: 36)
-        guard let alert = MascotAlert(email: result, client: .screen, fingerprint: fingerprint) else { return }
-        present(alert, remember: true)
+        judgeText(event.message, client: .screen)
     }
 
-    /// The pipeline for an email on screen: email heuristics, allowlist, then the fish.
-    /// Words alone don't wake the fish here (the screen may be an inbox list): those
-    /// cases wait for the on-device model.
     private func handle(_ event: EmailEvent) {
-        let result = EmailEngine.default.assess(event.message)
         #if DEBUG
         print("[email]   \(event.client.displayName): \(event.message.body.count) chars, \(event.message.links.count) links, read in \(event.readTime)")
+        #endif
+        judgeText(event.message, client: event.client)
+    }
+
+    /// Layers 3 and 5 for text: heuristics settle clear cases at once; gray ones go to the
+    /// on-device model, when there is one. Without it, words alone never wake the fish.
+    private func judgeText(_ message: EmailMessage, client: EmailClient) {
+        let result = EmailEngine.default.assess(message)
+        #if DEBUG
         print("[risk]    \(result.risk.verdict()) score=\(result.risk.score) textOnly=\(result.isTextOnly) unsure=\(result.needsSecondOpinion) \(result.risk.reasons.map(\.message))")
         #endif
-        guard !result.isTextOnly else { return }
         if let site = result.suspectDomain, history.isAllowed(site) { return }
-        let fingerprint = String(event.message.body.prefix(400).hashValue, radix: 36)
-        guard let alert = MascotAlert(email: result, client: event.client, fingerprint: fingerprint) else { return }
-        present(alert, remember: true)
+        let fingerprint = String(message.body.prefix(400).hashValue, radix: 36)
+
+        guard result.needsSecondOpinion, judge.isAvailable else {
+            let decision = SecondOpinion.decide(result, model: nil)
+            if let alert = MascotAlert(email: result, decision: decision, client: client, fingerprint: fingerprint) {
+                present(alert, remember: true)
+            }
+            return
+        }
+        judge.ask(ModelPrompt.excerpt(of: message, heuristics: result)) { [weak self] opinion, timing in
+            let decision = SecondOpinion.decide(result, model: opinion)
+            #if DEBUG
+            print("[model]   \(opinion.map { "\($0.verdict) \"\($0.reason)\"" } ?? "no answer") in \(timing.elapsed)\(timing.timedOut ? " (timed out)" : "")")
+            #endif
+            guard let self, let alert = MascotAlert(email: result, decision: decision, client: client, fingerprint: fingerprint) else { return }
+            self.present(alert, remember: true)
+        }
     }
 
     /// The detection pipeline for one URL: allowlist, then heuristics, then the fish.
@@ -105,7 +117,7 @@ final class AppState {
         var record: AlertRecord?
         let shown = mascot.show(alert) { [weak self] action in
             guard let self else { return }
-            if action == .markedSafe { self.history.allow(alert.site) }
+            if action == .markedSafe, alert.canTrust { self.history.allow(alert.site) }
             if let record { self.history.setAction(action, for: record) }
         }
         guard shown, remember else { return }
@@ -113,7 +125,10 @@ final class AppState {
     }
 
     // The History window reads the store through @Query, so it refreshes on its own.
-    func allowAgain(_ site: String) { history.allow(site) }
+    func allowAgain(_ site: String) {
+        guard !site.isEmpty else { return }
+        history.allow(site)
+    }
     func removeFromAllowlist(_ site: String) { history.disallow(site) }
     func clearHistory() { history.clearHistory() }
 
