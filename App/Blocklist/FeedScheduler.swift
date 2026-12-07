@@ -17,6 +17,9 @@ final class FeedScheduler {
 
     @ObservationIgnored let updater: FeedUpdater
     @ObservationIgnored private var activity: NSBackgroundActivityScheduler?
+    /// Built on first use and after each update with new content; `nil` until then.
+    @ObservationIgnored private(set) var index: BlocklistIndex?
+    @ObservationIgnored private var isBuilding = false
 
     private static let log = Logger(subsystem: "dev.luigischmitt.PhishingDetector", category: "feeds")
 
@@ -80,6 +83,26 @@ final class FeedScheduler {
             }
         }
         lastUpdated = await updater.lastUpdated
-        if outcomes.values.contains(where: { if case .updated = $0 { true } else { false } }) { onUpdate?() }
+        if outcomes.values.contains(where: { if case .updated = $0 { true } else { false } }) {
+            await reloadIndex()
+            onUpdate?()
+        }
+    }
+
+    /// The index if it's ready; otherwise starts building it and answers `nil` this time.
+    /// Lookups never wait on the disk.
+    func currentIndex() -> BlocklistIndex? {
+        if index == nil, !isBuilding { Task { await reloadIndex() } }
+        return index
+    }
+
+    /// Reads the local copies (off the main actor, in the updater) and swaps the index in.
+    func reloadIndex() async {
+        guard !isBuilding else { return }
+        isBuilding = true
+        defer { isBuilding = false }
+        let fresh = await updater.buildIndex()
+        index = fresh
+        Self.log.info("Blocklist index: \(fresh.urlCount) URLs, \(fresh.domainCount) domains, ~\(fresh.estimatedBytes / 1_048_576) MB")
     }
 }
