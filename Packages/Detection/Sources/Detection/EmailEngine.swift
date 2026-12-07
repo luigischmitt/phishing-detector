@@ -75,6 +75,11 @@ public struct EmailAssessment: Equatable, Sendable {
     public let worstLink: URL?
     /// Score between "clearly fine" and "clearly phishing": worth asking the on-device model.
     public let needsSecondOpinion: Bool
+    /// Only the words raised the score: no bad link, sender or link text. Text read off the
+    /// screen can be an inbox list, so callers may want the model's opinion before alerting.
+    public let isTextOnly: Bool
+    /// The domain the email really sends you to (the worst link's) or comes from.
+    public let suspectDomain: String?
 }
 
 /// Layer 3 for email text: every link goes through `HeuristicEngine`, and the words
@@ -127,7 +132,9 @@ public struct EmailEngine: Sendable {
         return EmailAssessment(
             risk: risk,
             worstLink: worst.map(\.link.url),
-            needsSecondOpinion: verdict != .phishing && risk.score >= Self.unsureFrom
+            needsSecondOpinion: verdict != .phishing && risk.score >= Self.unsureFrom,
+            isTextOnly: !hasEvidence,
+            suspectDomain: risk.registrableDomain ?? email.senderDomain.flatMap { urls.siteKey(for: URL(string: "https://\($0)")!) }
         )
     }
 
