@@ -86,6 +86,14 @@ cd Packages/Detection && swift test                      # detection package, no
 xcodebuild -project PhishingDetector.xcodeproj -scheme PhishingDetector test   # app tests
 ```
 
+### Installing a copy for everyday use
+
+```bash
+scripts/install.sh   # Release build, installed in /Applications
+```
+
+The installed copy keeps its permissions until you install a new version. It doesn't print debug logs; use Xcode for that, and don't run both at once.
+
 ### Permissions
 
 On first launch the app opens a window that explains and requests Accessibility and Automation (Safari / Chrome). Until they are granted the fish stays asleep and nothing is watched. Reopen the window any time from the menu ("Permissões…").
