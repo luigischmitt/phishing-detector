@@ -18,14 +18,24 @@ enum EmailClient: String, Sendable {
 
     static let mailBundleID = "com.apple.mail"
 
-    /// Mail.app always; a browser only while its window shows Gmail. Gmail's titles end
+    /// Mail.app always; a browser only while its window shows Gmail. Gmail's page titles end
     /// in " - Gmail" (`Subject - me@gmail.com - Gmail`), in every language.
     static func detect(bundleID: String?, windowTitle: String?) -> EmailClient? {
         if bundleID == mailBundleID { return .mail }
         guard let bundleID, Browser.allCases.contains(where: { $0.bundleID == bundleID }),
-              let windowTitle, windowTitle.hasSuffix(" - Gmail") || windowTitle == "Gmail"
+              let page = pageTitle(windowTitle), page.hasSuffix(" - Gmail") || page == "Gmail"
         else { return nil }
         return .gmail
+    }
+
+    /// The page's own title. Chrome's window title appends the browser and, with several
+    /// profiles, the profile name: `Subject - me@gmail.com - Gmail - Google Chrome - Ana`.
+    static func pageTitle(_ windowTitle: String?) -> String? {
+        guard let windowTitle else { return nil }
+        if let range = windowTitle.range(of: " - Google Chrome", options: .backwards) {
+            return String(windowTitle[..<range.lowerBound])
+        }
+        return windowTitle
     }
 }
 
@@ -46,7 +56,7 @@ enum EmailMessageBuilder {
     /// Gmail: `Subject - me@gmail.com - Gmail` → `Subject`. Mail's window title is the
     /// mailbox's, not the message's, so there it's left to the body.
     static func subject(client: EmailClient, windowTitle: String?) -> String? {
-        guard client == .gmail, let windowTitle else { return nil }
+        guard client == .gmail, let windowTitle = EmailClient.pageTitle(windowTitle) else { return nil }
         let parts = windowTitle.components(separatedBy: " - ")
         guard parts.count >= 3, parts.last == "Gmail" else { return nil }
         let subject = parts.dropLast(2).joined(separator: " - ").trimmingCharacters(in: .whitespaces)

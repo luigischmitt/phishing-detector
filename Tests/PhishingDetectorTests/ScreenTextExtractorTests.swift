@@ -100,6 +100,35 @@ struct EmailClientTests {
         #expect(EmailClient.detect(bundleID: "com.apple.TextEdit", windowTitle: "x - Gmail") == nil)
     }
 
+    /// Chrome's accessibility title adds the browser and the profile after the page title.
+    @Test func detectsGmailBehindChromesSuffix() {
+        let chrome = "com.google.Chrome"
+        #expect(EmailClient.detect(bundleID: chrome, windowTitle: "Seu Pix foi bloqueado - me@gmail.com - Gmail - Google Chrome - Ana") == .gmail)
+        #expect(EmailClient.detect(bundleID: chrome, windowTitle: "Inbox (3) - me@gmail.com - Gmail - Google Chrome") == .gmail)
+        #expect(EmailClient.detect(bundleID: chrome, windowTitle: "Gmail - Google Chrome - Work - Ana") == .gmail)
+        #expect(EmailClient.detect(bundleID: chrome, windowTitle: "How to use Gmail - YouTube - Google Chrome") == nil)
+        #expect(EmailClient.detect(bundleID: chrome, windowTitle: "GitHub - Google Chrome - Ana") == nil)
+        #expect(EmailMessageBuilder.subject(client: .gmail, windowTitle: "Seu Pix foi bloqueado - me@gmail.com - Gmail - Google Chrome - Ana") == "Seu Pix foi bloqueado")
+    }
+
+    /// Shaped like the demo email in Gmail: the forwarder's own name and address come first,
+    /// the scam's "sender" is in the body, and the link shows a bank address.
+    @Test func gmailDemoEmailRaisesTheFish() throws {
+        let screen = ScreenText(
+            text: """
+            Seu Pix foi bloqueado Ana Souza <ana@example.com> to me             Itaú Unibanco <alerta@itau-seguranca.com.ru> para mim Prezado cliente,             Identificamos atividade suspeita na sua conta e seu Pix foi bloqueado. Para liberar, confirme seus dados em até 24 horas pelo endereço oficial abaixo:             www.itau.com.br/pix Caso contrário sua conta será encerrada. Equipe de Segurança Itaú
+            """,
+            links: [(URL(string: "https://www.itau.com.br.verifica-pix.example.ru/liberar")!, "www.itau.com.br/pix")],
+            isTruncated: false
+        )
+        let title = "Seu Pix foi bloqueado - ana@example.com - Gmail - Google Chrome - Ana"
+        let message = EmailMessageBuilder.message(from: screen, client: .gmail, windowTitle: title)
+        let result = EmailEngine.default.assess(message)
+        #expect(result.risk.verdict() == .phishing, "\(result.risk.reasons.map(\.message))")
+        let alert = try #require(MascotAlert(email: result, client: .gmail, fingerprint: "demo"))
+        #expect(alert.site == "example.ru")
+    }
+
     @Test func gmailSubjectComesFromTheTitle() {
         #expect(EmailMessageBuilder.subject(client: .gmail, windowTitle: "Seu Pix foi bloqueado - me@gmail.com - Gmail") == "Seu Pix foi bloqueado")
         #expect(EmailMessageBuilder.subject(client: .gmail, windowTitle: "A - B - me@gmail.com - Gmail") == "A - B")
