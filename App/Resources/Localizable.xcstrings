@@ -118,10 +118,16 @@
     "Resume" : {
       "extractionState" : "manual"
     },
+    "Screen Recording (optional)" : {
+      "extractionState" : "manual"
+    },
     "Show" : {
       "extractionState" : "manual"
     },
     "Sleeping: permissions needed" : {
+      "extractionState" : "manual"
+    },
+    "So I can read PDFs and images too. macOS asks again now and then; that's normal." : {
       "extractionState" : "manual"
     },
     "So I can read the active tab's address." : {
@@ -149,6 +155,9 @@
       "extractionState" : "manual"
     },
     "Trusted sites" : {
+      "extractionState" : "manual"
+    },
+    "Turn on" : {
       "extractionState" : "manual"
     },
     "Until the app restarts" : {
