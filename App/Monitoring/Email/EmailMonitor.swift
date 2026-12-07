@@ -26,6 +26,9 @@ final class EmailMonitor {
     private var watcher: AccessibilityWatcher?
     private var debounceTask: Task<Void, Never>?
     private var lastDigest: Int?
+    /// Retries left after a too-short read: a page tree Chrome just turned on fills in later.
+    private var shortReadRetries = 0
+    private static let maxShortReadRetries = 2
     private var activationObserver: NSObjectProtocol?
 
     /// Longer than the URL monitor's: emails render in steps, and reading the tree is pricier.
@@ -64,6 +67,10 @@ final class EmailMonitor {
 
         detach()
         current = (bundleID, app.processIdentifier)
+        if bundleID == Browser.chrome.bundleID {
+            let enabled = AXElementNode.enableWebAccessibility(pid: app.processIdentifier)
+            Self.debug("Chrome page accessibility \(enabled ? "on" : "could not be turned on")")
+        }
         watcher = AccessibilityWatcher(pid: app.processIdentifier, watchContent: bundleID == EmailClient.mailBundleID) { [weak self] in
             self?.scheduleRead()
         }
@@ -79,10 +86,11 @@ final class EmailMonitor {
         lastDigest = nil
     }
 
-    private func scheduleRead() {
+    private func scheduleRead(isRetry: Bool = false) {
+        if !isRetry { shortReadRetries = Self.maxShortReadRetries }
         debounceTask?.cancel()
         debounceTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.debounce)
+            try? await Task.sleep(for: isRetry ? .seconds(1) : Self.debounce)
             guard !Task.isCancelled else { return }
             self?.read()
         }
@@ -109,6 +117,10 @@ final class EmailMonitor {
 
         guard screen.text.count >= Self.minimumCharacters else {
             Self.debug("\(client.displayName): only \(screen.text.count) chars read in \(elapsed), below \(Self.minimumCharacters)")
+            if shortReadRetries > 0 {
+                shortReadRetries -= 1
+                scheduleRead(isRetry: true)
+            }
             return
         }
         let digest = screen.text.hashValue

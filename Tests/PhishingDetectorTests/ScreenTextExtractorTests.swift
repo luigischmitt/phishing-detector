@@ -129,6 +129,24 @@ struct EmailClientTests {
         #expect(alert.site == "example.ru")
     }
 
+    /// Sent from the user's own account, with a link Gmail made out of the text: the
+    /// lookalike domain in the link and the threats in the body are still enough.
+    @Test func forwardedLookalikeEmailRaisesTheFish() throws {
+        let screen = ScreenText(
+            text: """
+            Alerta Pix - Itau Ana Souza <ana@example.com> to me It looks like this message is in Portuguese Translate to English Prezado cliente, Identificamos atividade suspeita na sua conta e seu Pix foi bloqueado. Para liberar, confirme seus dados em até 24 horas pelo endereço oficial abaixo: www.itau-seguranca.com.br/pix Caso contrário sua conta será encerrada. Equipe de Segurança Itaú
+            """,
+            links: [(URL(string: "http://www.itau-seguranca.com.br/pix")!, "www.itau-seguranca.com.br/pix")],
+            isTruncated: false
+        )
+        let title = "Alerta Pix - Itau - ana@example.com - Gmail - Google Chrome - Ana"
+        let message = EmailMessageBuilder.message(from: screen, client: .gmail, windowTitle: title)
+        let result = EmailEngine.default.assess(message)
+        #expect(result.risk.verdict() == .phishing, "\(result.risk.reasons.map(\.message))")
+        let alert = try #require(MascotAlert(email: result, client: .gmail, fingerprint: "forwarded"))
+        #expect(alert.site == "itau-seguranca.com.br")
+    }
+
     @Test func gmailSubjectComesFromTheTitle() {
         #expect(EmailMessageBuilder.subject(client: .gmail, windowTitle: "Seu Pix foi bloqueado - me@gmail.com - Gmail") == "Seu Pix foi bloqueado")
         #expect(EmailMessageBuilder.subject(client: .gmail, windowTitle: "A - B - me@gmail.com - Gmail") == "A - B")
