@@ -91,23 +91,38 @@ final class EmailMonitor {
     /// On the main actor: AX calls are synchronous IPC, bounded by the extractor's limits
     /// and a 0.5 s messaging timeout, and only run after a debounced change.
     private func read() {
-        guard isEnabled, let target = current,
-              let window = AXElementNode.focusedWindow(pid: target.pid)
-        else { return }
+        guard isEnabled, let target = current else { return }
+        guard let window = AXElementNode.focusedWindow(pid: target.pid) else {
+            Self.debug("no focused window (Accessibility denied, or the app has no windows)")
+            return
+        }
         let title = window.title
-        guard let client = EmailClient.detect(bundleID: target.bundleID, windowTitle: title) else { return }
+        guard let client = EmailClient.detect(bundleID: target.bundleID, windowTitle: title) else {
+            Self.debug("not a mail window: \(target.bundleID) title=\(title.map { "\"\($0)\"" } ?? "nil")")
+            return
+        }
 
         let clock = ContinuousClock()
         let start = clock.now
         let screen = extractor.extract(from: window)
         let elapsed = clock.now - start
 
-        guard screen.text.count >= Self.minimumCharacters else { return }
+        guard screen.text.count >= Self.minimumCharacters else {
+            Self.debug("\(client.displayName): only \(screen.text.count) chars read in \(elapsed), below \(Self.minimumCharacters)")
+            return
+        }
         let digest = screen.text.hashValue
         guard digest != lastDigest else { return }
         lastDigest = digest
 
         let message = EmailMessageBuilder.message(from: screen, client: client, windowTitle: title)
         continuation.yield(EmailEvent(client: client, message: message, readTime: elapsed))
+    }
+
+    /// Why a read stopped early, in debug builds only. The title may name an email, so never in release.
+    private static func debug(_ message: @autoclosure () -> String) {
+        #if DEBUG
+        print("[email]   \(message())")
+        #endif
     }
 }
