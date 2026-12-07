@@ -104,6 +104,10 @@ While the fish is awake and Safari or Chrome is in front, `App/Monitoring` emits
 
 When a page is judged suspicious or phishing, `App/Mascot` swims the fish in from the top-right corner of the screen you're working on, with a bubble that explains why. It never takes focus, shows over full-screen apps and on every Space, stays 15 s (paused while the mouse is over it) and doesn't repeat for the same URL in a session. "This is safe" trusts the whole site (its registrable domain) for good: trusted sites are skipped before the heuristics even run. Try it from the menu ("Test alert") or, in debug builds, by launching with `-test-alert`.
 
+### Email heuristics
+
+`EmailEngine` (in `Packages/Detection`) scores an email's text: every link goes through the URL engine, and it also checks the sender's domain against the brand the email claims to be, links whose text shows one site but open another, and the usual scam script (threat to block an account, rush, password or card request, prize, fee). Sentences with a negation ("we never ask for your password") don't count. Words alone never reach "phishing"; gray cases are flagged `needsSecondOpinion` for the on-device model. On `datasets/emails.jsonl`: 10/10 phishing caught, 0/10 legitimate emails flagged, 3 sent to the model.
+
 ### History and trusted sites
 
 Alerts and trusted sites are kept with SwiftData in `~/Library/Application Support/PhishingDetector/History.store`. Only the host is stored, never the full URL, and private Chrome tabs are never recorded. The last 500 alerts show in the menu's "History…" window, with what you did about each one; the "Trusted sites" tab lets you remove a site from the allowlist. In debug builds, `-show-history` opens the window at launch.
