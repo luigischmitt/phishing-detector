@@ -57,7 +57,7 @@ struct OnboardingView: View {
     private var screenRecordingRow: some View {
         PermissionRow(
             title: String(localized: "Screen Recording (optional)"),
-            detail: "So I can read PDFs and images too. macOS asks again now and then; that's normal.",
+            detail: "So I can read PDFs and images too.",
             granted: snapshot.screenRecordingGranted
         ) {
             Button("Turn on") { permissions.requestScreenRecording() }
